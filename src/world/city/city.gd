@@ -11,8 +11,8 @@ const HLOD_DISTANCE := 200.0
 const HLOD_BLOCKS := 2
 const KERB := 0.16
 ## Facade paint colours, applied to masonry so neighbours differ.
-const PAINTS := [Color(1, 1, 1), Color(1.15, 0.86, 0.66), Color(0.78, 0.95, 1.12), Color(1.2, 1.08, 0.82),
-	Color(0.86, 1.08, 0.88), Color(1.18, 0.8, 0.76), Color(0.92, 0.88, 1.08), Color(1.25, 1.22, 1.15)]
+const PAINTS := [Color(1, 1, 1), Color(1.08, 0.96, 0.86), Color(0.9, 0.96, 1.02), Color(1.1, 1.05, 0.93),
+	Color(0.93, 0.98, 0.93), Color(1.08, 0.92, 0.88), Color(0.86, 0.84, 0.84), Color(1.14, 1.13, 1.1)]
 
 var layout: CityLayout
 var interiors := {}  # id -> Interior
@@ -63,9 +63,8 @@ func _build_ground() -> void:
 	# Slightly glossy, so the road catches the sun and reflects the city.
 	asphalt.roughness = 0.62
 	_slab(Vector3(extent * 2, 1.0, extent * 2), Vector3(0, -0.5, 0), asphalt)
-	var paving := Interior._textured("PavingStones128", 1.6, Color(0.72, 0.71, 0.7))
-	# Courtyards are lawns: paving texture relief under a grass green.
-	var courtyard := Interior._textured("Concrete034", 3.0, Color(0.34, 0.62, 0.2))
+	var paving := Interior._textured("PavingStones136", 2.4, Color(0.66, 0.69, 0.74))
+	var courtyard := Interior._textured("Grass004", 2.5, Color(0.9, 0.92, 0.85))
 	for bx in layout.blocks:
 		for bz in layout.blocks:
 			var rect := layout.block_rect(bx, bz)

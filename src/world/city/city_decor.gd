@@ -3,9 +3,9 @@ extends Node3D
 ## Colour and life along the streets: trees, shrubs, flowers, shop awnings and
 ## lit signs. Everything is instanced and fades out with distance.
 
-const NATURE := "res://assets/third_party/nature/%s.gltf"
-const AWNINGS := [Color(0.85, 0.12, 0.1), Color(0.05, 0.45, 0.42), Color(0.95, 0.66, 0.08),
-	Color(0.12, 0.25, 0.7), Color(0.55, 0.1, 0.45), Color(0.1, 0.5, 0.18)]
+const TREE_KINDS := 4
+const AWNINGS := [Color(0.42, 0.09, 0.08), Color(0.08, 0.24, 0.23), Color(0.55, 0.43, 0.22),
+	Color(0.09, 0.13, 0.27), Color(0.24, 0.24, 0.25), Color(0.12, 0.26, 0.13)]
 const NEON := [Color(1.0, 0.2, 0.55), Color(0.15, 0.85, 1.0), Color(1.0, 0.65, 0.1), Color(0.35, 1.0, 0.45)]
 const SHOP_NAMES := ["CAFÉ LUMEN", "NOODLE HOUSE", "BLOOM & CO", "VINYL ALLEY", "SUNSET DINER",
 	"PIXEL REPAIR", "CORNER BAKERY", "HOTEL MARLOW", "JUICE BAR", "BOOKS & BREW", "TAILOR", "PHARMACY"]
@@ -26,7 +26,6 @@ func _plant() -> void:
 	var places := layout.places().values()
 	var trees := {}
 	var shrubs: Array[Transform3D] = []
-	var flowers: Array[Transform3D] = []
 	for bx in layout.blocks:
 		for bz in layout.blocks:
 			var rect := layout.block_rect(bx, bz)
@@ -41,7 +40,7 @@ func _plant() -> void:
 						Vector2(kerb.end.x, kerb.position.y + kerb.size.y * t)]:
 					if _blocks_a_place(point, places):
 						continue
-					_add_tree(trees, Vector3(point.x, City.KERB, point.y), _rng.randf_range(0.6, 0.85))
+					_add_tree(trees, Vector3(point.x, City.KERB, point.y), _rng.randf_range(0.8, 1.0))
 					shrubs.append(_scattered(Vector3(point.x + 0.9, City.KERB, point.y), 0.55))
 			# Courtyard gardens.
 			var lawn := rect.grow(-layout.data.lot_depth - 2.0)
@@ -56,24 +55,21 @@ func _plant() -> void:
 				if _near_back_door(at, places):
 					continue
 				if i < 3:
-					_add_tree(trees, at, _rng.randf_range(0.8, 1.2))
-				elif i < 6:
-					shrubs.append(_scattered(at, 1.1))
+					_add_tree(trees, at, _rng.randf_range(0.9, 1.35))
 				else:
-					flowers.append(_scattered(at, 0.45))
-	for name: String in trees:
+					shrubs.append(_scattered(at, _rng.randf_range(0.8, 1.4)))
+	for kind: int in trees:
 		var list: Array[Transform3D] = []
-		list.assign(trees[name])
-		_instances(_merged(name), list, 170.0, true)
-	_instances(_merged("Bush_Common_Flowers"), shrubs, 70.0, false)
-	_instances(_merged("Flower_3_Group"), flowers, 70.0, false)
+		list.assign(trees[kind])
+		_instances(TreeBuilder.tree(100 + kind), list, 170.0, true)
+	_instances(TreeBuilder.shrub(7), shrubs, 70.0, false)
 
 
 func _add_tree(trees: Dictionary, at: Vector3, size: float) -> void:
-	var name := "CommonTree_%d" % (1 + _rng.randi() % 5)
-	if not trees.has(name):
-		trees[name] = []
-	trees[name].append(_scattered(at, size))
+	var kind := _rng.randi() % TREE_KINDS
+	if not trees.has(kind):
+		trees[kind] = []
+	trees[kind].append(_scattered(at, size))
 	city.add_trunk(at, size)
 
 
@@ -94,23 +90,6 @@ func _near_back_door(at: Vector3, places: Array) -> bool:
 		if CityLayout.footprint(lot).grow(7.0).has_point(Vector2(at.x, at.z)):
 			return true
 	return false
-
-
-func _merged(name: String) -> Mesh:
-	var scene: Node3D = (load(NATURE % name) as PackedScene).instantiate()
-	var source: MeshInstance3D = scene.find_children("*", "MeshInstance3D", true, false)[0]
-	var mesh := source.mesh
-	for surface in mesh.get_surface_count():
-		var material := mesh.surface_get_material(surface) as BaseMaterial3D
-		if material and material.transparency != BaseMaterial3D.TRANSPARENCY_DISABLED:
-			material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
-			material.alpha_scissor_threshold = 0.5
-			material.cull_mode = BaseMaterial3D.CULL_DISABLED
-			# Light passing through leaves keeps the shaded side from going black.
-			material.backlight_enabled = true
-			material.backlight = Color(0.25, 0.35, 0.05)
-	scene.free()
-	return mesh
 
 
 func _dress_shopfronts() -> void:
@@ -145,7 +124,7 @@ func _sign(text: String, at: Vector3, yaw: float, colour: Color) -> void:
 	label.pixel_size = 0.0065
 	label.outline_size = 18
 	# Brighter than white, so the glow pass picks it up like a lit sign.
-	label.modulate = colour * 2.2
+	label.modulate = colour * 1.6
 	label.outline_modulate = Color(0.04, 0.03, 0.06)
 	label.shaded = false
 	label.double_sided = false

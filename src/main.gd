@@ -2,7 +2,12 @@ extends Node3D
 ## Assembles the scene, applies display settings and runs the benchmark when
 ## started with: -- --bench [output folder]
 
-const RENDER_WIDTH := 1728.0
+## Internal 3D widths for the "sharper picture" setting, on and off.
+const SHARP_WIDTH := 2304.0
+const SMOOTH_WIDTH := 1728.0
+
+## Set by the benchmark to override the setting; 0 means follow the setting.
+var render_width := 0.0
 
 var city := City.new()
 var player := Player.new()
@@ -27,6 +32,7 @@ func _ready() -> void:
 	place_player(home.centre(), home.global_rotation.y)
 	get_window().size_changed.connect(_apply_render_scale)
 	Settings.changed.connect(_apply_window_mode)
+	Settings.changed.connect(_apply_render_scale)
 	var args := OS.get_cmdline_user_args()
 	if args.has("--bench"):
 		var folder := args[args.find("--bench") + 1] if args.size() > args.find("--bench") + 1 else "user://"
@@ -71,7 +77,8 @@ func _apply_window_mode() -> void:
 ## Renders 3D at a fixed internal width and upscales with MetalFX; UI stays native.
 func _apply_render_scale() -> void:
 	var viewport := get_viewport()
-	var scale_ := clampf(RENDER_WIDTH / maxf(1.0, get_window().size.x), 0.5, 1.0)
+	var width := render_width if render_width > 0.0 else (SHARP_WIDTH if Settings.get_value("sharp") else SMOOTH_WIDTH)
+	var scale_ := clampf(width / maxf(1.0, get_window().size.x), 0.5, 1.0)
 	var metal := RenderingServer.get_current_rendering_driver_name() == "metal"
 	viewport.scaling_3d_mode = Viewport.SCALING_3D_MODE_METALFX_TEMPORAL if metal \
 		else Viewport.SCALING_3D_MODE_FSR2

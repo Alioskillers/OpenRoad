@@ -31,6 +31,12 @@ var _ignore := 0  # frames disturbed by saving a screenshot
 func _ready() -> void:
 	# Optional overrides for tuning: --lod <pixels> --shadows <metres>
 	var args := OS.get_cmdline_user_args()
+	if args.has("--width"):
+		main.render_width = float(args[args.find("--width") + 1])
+		main._apply_render_scale()
+	if args.has("--no-ssr"):
+		for world: WorldEnvironment in main.find_children("*", "WorldEnvironment", true, false):
+			world.environment.ssr_enabled = false
 	if args.has("--lod"):
 		get_viewport().mesh_lod_threshold = float(args[args.find("--lod") + 1])
 	if args.has("--shadows"):

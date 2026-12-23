@@ -95,6 +95,7 @@ func _build_main() -> void:
 	_toggle(_main, "Vibration", "rumble")
 	_toggle(_main, "Invert camera up/down", "invert_y")
 	_toggle(_main, "Fullscreen", "fullscreen")
+	_toggle(_main, "Sharper picture (fewer FPS)", "sharp")
 	_slider(_main, "Mouse sensitivity", "mouse_sensitivity", 0.0008, 0.006)
 	_slider(_main, "Stick sensitivity", "stick_sensitivity", 1.0, 5.0)
 	_button(_main, "Quit game", func() -> void: get_tree().quit())

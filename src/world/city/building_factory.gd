@@ -144,6 +144,7 @@ func _canonical(source: Material) -> Material:
 		var copy := source.duplicate() as BaseMaterial3D
 		# Vertex colours are wear masks for the kit's paid shader, not tints.
 		copy.vertex_color_use_as_albedo = false
+		copy.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
 		_polish(copy, name)
 		materials[name] = copy
 	return materials[name]
@@ -156,16 +157,37 @@ static func _polish(material: BaseMaterial3D, name: String) -> void:
 		material.metallic = 0.55
 		material.roughness = 0.08
 		material.albedo_color = Color(0.45, 0.62, 0.85) if material.albedo_texture == null \
-			else Color(0.75, 0.85, 1.0)
+			else Color(0.86, 0.9, 0.95)
 		if material.albedo_texture == null:
-			material.albedo_color = Color(0.36, 0.5, 0.62)
+			material.albedo_color = Color(0.34, 0.4, 0.46)
 			material.metallic = 0.85
 	elif name == "MI_Glass":
-		material.albedo_color = Color(0.2, 0.34, 0.46, 0.55)
+		material.albedo_color = Color(0.16, 0.2, 0.25, 0.55)
 		material.metallic = 0.8
 		material.roughness = 0.05
 	elif name.begins_with("MI_RedBrick"):
-		material.albedo_color = Color(1.12, 0.98, 0.92)
+		# Photographed brickwork in place of the kit's painted texture.
+		_photo(material, "Bricks097", 2.2, Color(1.05, 0.98, 0.95) if name == "MI_RedBrick" else Color(1.35, 1.25, 1.15))
+	elif name == "MI_Concrete":
+		_photo(material, "Concrete042A", 3.0, Color(1.1, 1.08, 1.04))
+
+
+## World-space projection, so bricks keep the same size on every piece.
+static func _photo(material: BaseMaterial3D, set_name: String, metres: float, tint: Color) -> void:
+	var path := "res://assets/third_party/materials/%s/%s.jpg"
+	material.albedo_texture = load(path % [set_name, "Color"])
+	material.albedo_color = tint
+	material.normal_enabled = true
+	material.normal_scale = 1.0
+	material.normal_texture = load(path % [set_name, "NormalGL"])
+	material.roughness = 1.0
+	material.roughness_texture = load(path % [set_name, "Roughness"])
+	material.metallic = 0.0
+	material.metallic_texture = null
+	material.ao_enabled = false
+	material.uv1_triplanar = true
+	material.uv1_world_triplanar = true
+	material.uv1_scale = Vector3.ONE / metres
 
 
 ## A tinted copy of a masonry material, shared between all buildings using it.

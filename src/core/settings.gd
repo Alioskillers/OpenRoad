@@ -10,6 +10,7 @@ const DEFAULTS := {
 	"invert_y": false,
 	"rumble": true,
 	"fullscreen": true,
+	"sharp": true,
 	"bindings": {},
 }
 

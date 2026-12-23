@@ -19,8 +19,9 @@ THIRD_PARTY = ROOT / "assets" / "third_party"  # imported by Godot
 
 AGENT = {"User-Agent": "OpenRoad-asset-fetch"}
 
-AMBIENTCG = ["Asphalt026C", "PavingStones128", "Concrete034", "Bricks090", "PaintedPlaster017"]
-AMBIENTCG_MAPS = ("Color", "NormalGL", "Roughness", "AmbientOcclusion")
+AMBIENTCG = ["Asphalt026C", "PavingStones128", "PavingStones136", "Concrete034", "Concrete042A",
+             "Bricks090", "Bricks097", "PaintedPlaster017", "Grass004", "Bark012", "LeafSet024"]
+AMBIENTCG_MAPS = ("Color", "NormalGL", "Roughness", "AmbientOcclusion", "Opacity")
 POLYHAVEN_MODELS = [
     "fire_hydrant", "concrete_road_barrier", "metal_trash_can", "street_lamp_01",
     "wooden_crate_01", "Barrel_01", "painted_wooden_bench", "planter_box_01",
@@ -97,26 +98,6 @@ def city_kit() -> None:
                 (out / name).write_bytes(z.read(member))
 
 
-def nature_kit() -> None:
-    """Quaternius Stylized Nature MegaKit (free Standard edition): trees, bushes, flowers."""
-    archive = DOWNLOADS / "stylized_nature_megakit.zip"
-    if not archive.exists():
-        itch_download("https://quaternius.itch.io/stylized-nature-megakit", "Standard", archive)
-    out = THIRD_PARTY / "nature"
-    out.mkdir(parents=True, exist_ok=True)
-    wanted = ("CommonTree_", "Bush_Common", "Flower_3_Group", "Flower_4_Group")
-    with zipfile.ZipFile(archive) as z:
-        models = {m.rsplit("/", 1)[-1]: m for m in z.namelist()
-                  if "gltf" in m.lower().rsplit("/", 1)[0] and not m.endswith("/")}
-        for name, member in models.items():
-            if name.startswith(wanted) and name.endswith((".gltf", ".bin")):
-                (out / name).write_bytes(z.read(member))
-                if name.endswith(".gltf"):
-                    for image in json.loads(z.read(member)).get("images", []):
-                        uri = urllib.parse.unquote(image["uri"])
-                        (out / uri).write_bytes(z.read(models[uri]))
-
-
 def itch_download(page_url: str, wanted: str, dest: Path) -> None:
     """The same steps as clicking "No thanks, just take me to the downloads"."""
     opener = urllib.request.build_opener(urllib.request.HTTPCookieProcessor())
@@ -147,7 +128,6 @@ def main() -> None:
         polyhaven_model(name)
     polyhaven_hdri(POLYHAVEN_HDRI)
     city_kit()
-    nature_kit()
     for filename, url in ARCHIVES.items():
         fetch(url, DOWNLOADS / filename)
     print("assets ready")

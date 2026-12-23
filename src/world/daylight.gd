@@ -15,20 +15,19 @@ func _ready() -> void:
 	environment.sky = sky
 	environment.background_energy_multiplier = 1.1
 	environment.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
-	environment.ambient_light_energy = 0.75
+	environment.ambient_light_energy = 0.95
 	environment.reflected_light_source = Environment.REFLECTION_SOURCE_SKY
 	# ACES keeps contrast and colour where AgX washed them out.
 	environment.tonemap_mode = Environment.TONE_MAPPER_ACES
 	environment.tonemap_exposure = 1.0
 	environment.tonemap_white = 6.0
 	environment.adjustment_enabled = true
-	environment.adjustment_saturation = 1.12
-	environment.adjustment_contrast = 1.04
+	environment.adjustment_saturation = 0.98
+	environment.adjustment_contrast = 1.08
 	environment.ssao_enabled = true
 	environment.ssao_radius = 1.0
 	environment.ssao_intensity = 2.2
-	environment.ssr_enabled = true
-	environment.ssr_max_steps = 16
+	environment.ssr_enabled = false
 	environment.glow_enabled = true
 	environment.glow_intensity = 0.45
 	environment.glow_bloom = 0.04
@@ -45,6 +44,9 @@ func _ready() -> void:
 	sun.light_color = Color(1.0, 0.89, 0.72)
 	sun.light_energy = 2.1
 	sun.shadow_enabled = true
-	sun.directional_shadow_max_distance = 90.0
+	sun.directional_shadow_max_distance = 80.0
+	# Two shadow cascades instead of four: far fewer triangles to draw.
+	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
+	sun.directional_shadow_split_1 = 0.2
 	sun.shadow_blur = 1.0
 	add_child(sun)
