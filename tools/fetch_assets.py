@@ -31,6 +31,9 @@ POLYHAVEN_MODELS = [
 ]
 POLYHAVEN_HDRI = "qwantani_afternoon_puresky"
 ARCHIVES = {
+    # MakeHuman community clothing packs (CC0).
+    **{f"{pack}_cc0.zip": f"https://files.makehumancommunity.org/asset_packs/{pack}/{pack}_cc0.zip"
+       for pack in ("shirts01", "pants01", "suits01", "shoes01")},
     "makehuman_system_assets_cc0.zip":
         "https://files.makehumancommunity.org/asset_packs/makehuman_system_assets/makehuman_system_assets_cc0.zip",
     "universal_animation_library.zip":

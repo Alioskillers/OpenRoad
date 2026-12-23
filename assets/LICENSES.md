@@ -11,6 +11,7 @@ Downloaded by `tools/fetch_assets.py`. None are stored in git.
 | Downtown City MegaKit (Standard), by Quaternius | City buildings and doors | https://quaternius.itch.io/downtown-city-megakit | CC0 1.0 |
 | qwantani_afternoon_puresky | Sky | https://polyhaven.com | CC0 1.0 |
 | MakeHuman system assets (skin, hair, eyes, clothes) | Characters | https://static.makehumancommunity.org/assets/assetpacks.html | CC0 1.0 |
+| MakeHuman clothing packs shirts01, pants01, suits01, shoes01 (downloaded, not yet used) | Character outfits | https://static.makehumancommunity.org/assets/assetpacks.html | CC0 1.0 |
 | Universal Animation Library (Standard), by Quaternius | Character animations | https://opengameart.org/content/universal-animation-library | CC0 1.0 |
 
 ## Tools used to build assets
