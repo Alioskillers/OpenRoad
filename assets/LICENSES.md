@@ -7,8 +7,9 @@ Downloaded by `tools/fetch_assets.py`. None are stored in git.
 | Asphalt026C, PavingStones128, Concrete034, Bricks090, PaintedPlaster017 | Surfaces | https://ambientcg.com | CC0 1.0 |
 | fire_hydrant, concrete_road_barrier, metal_trash_can, street_lamp_01, wooden_crate_01, Barrel_01, painted_wooden_bench, planter_box_01 | Props | https://polyhaven.com | CC0 1.0 |
 | Sofa_01, GothicBed_01, Television_01, CoffeeTable_01, potted_plant_01, CashRegister_01, metal_office_desk, metal_tool_chest, old_tyre | Interiors | https://polyhaven.com | CC0 1.0 |
+| Stylized Nature MegaKit (Standard), by Quaternius | Trees, shrubs, flowers | https://quaternius.itch.io/stylized-nature-megakit | CC0 1.0 |
 | Downtown City MegaKit (Standard), by Quaternius | City buildings and doors | https://quaternius.itch.io/downtown-city-megakit | CC0 1.0 |
-| kloofendal_48d_partly_cloudy_puresky | Sky | https://polyhaven.com | CC0 1.0 |
+| qwantani_afternoon_puresky | Sky | https://polyhaven.com | CC0 1.0 |
 | MakeHuman system assets (skin, hair, eyes, clothes) | Characters | https://static.makehumancommunity.org/assets/assetpacks.html | CC0 1.0 |
 | Universal Animation Library (Standard), by Quaternius | Character animations | https://opengameart.org/content/universal-animation-library | CC0 1.0 |
 

@@ -28,7 +28,7 @@ POLYHAVEN_MODELS = [
     "CashRegister_01",
     "metal_office_desk", "metal_tool_chest", "old_tyre",
 ]
-POLYHAVEN_HDRI = "kloofendal_48d_partly_cloudy_puresky"
+POLYHAVEN_HDRI = "qwantani_afternoon_puresky"
 ARCHIVES = {
     "makehuman_system_assets_cc0.zip":
         "https://files.makehumancommunity.org/asset_packs/makehuman_system_assets/makehuman_system_assets_cc0.zip",
@@ -79,7 +79,7 @@ def polyhaven_model(name: str) -> None:
 
 def polyhaven_hdri(name: str) -> None:
     url = fetch_json(f"https://api.polyhaven.com/files/{name}")["hdri"]["2k"]["hdr"]["url"]
-    fetch(url, THIRD_PARTY / "sky" / "day.hdr")
+    fetch(url, THIRD_PARTY / "sky" / f"{name}.hdr")
 
 
 def city_kit() -> None:
@@ -95,6 +95,26 @@ def city_kit() -> None:
             is_gltf_folder = "gltf" in member.lower().rsplit("/", 1)[0]
             if name.startswith("License") or (is_gltf_folder and name.endswith((".gltf", ".bin", ".png", ".jpg"))):
                 (out / name).write_bytes(z.read(member))
+
+
+def nature_kit() -> None:
+    """Quaternius Stylized Nature MegaKit (free Standard edition): trees, bushes, flowers."""
+    archive = DOWNLOADS / "stylized_nature_megakit.zip"
+    if not archive.exists():
+        itch_download("https://quaternius.itch.io/stylized-nature-megakit", "Standard", archive)
+    out = THIRD_PARTY / "nature"
+    out.mkdir(parents=True, exist_ok=True)
+    wanted = ("CommonTree_", "Bush_Common", "Flower_3_Group", "Flower_4_Group")
+    with zipfile.ZipFile(archive) as z:
+        models = {m.rsplit("/", 1)[-1]: m for m in z.namelist()
+                  if "gltf" in m.lower().rsplit("/", 1)[0] and not m.endswith("/")}
+        for name, member in models.items():
+            if name.startswith(wanted) and name.endswith((".gltf", ".bin")):
+                (out / name).write_bytes(z.read(member))
+                if name.endswith(".gltf"):
+                    for image in json.loads(z.read(member)).get("images", []):
+                        uri = urllib.parse.unquote(image["uri"])
+                        (out / uri).write_bytes(z.read(models[uri]))
 
 
 def itch_download(page_url: str, wanted: str, dest: Path) -> None:
@@ -127,6 +147,7 @@ def main() -> None:
         polyhaven_model(name)
     polyhaven_hdri(POLYHAVEN_HDRI)
     city_kit()
+    nature_kit()
     for filename, url in ARCHIVES.items():
         fetch(url, DOWNLOADS / filename)
     print("assets ready")

@@ -10,6 +10,9 @@ extends Node3D
 const HLOD_DISTANCE := 200.0
 const HLOD_BLOCKS := 2
 const KERB := 0.16
+## Facade paint colours, applied to masonry so neighbours differ.
+const PAINTS := [Color(1, 1, 1), Color(1.15, 0.86, 0.66), Color(0.78, 0.95, 1.12), Color(1.2, 1.08, 0.82),
+	Color(0.86, 1.08, 0.88), Color(1.18, 0.8, 0.76), Color(0.92, 0.88, 1.08), Color(1.25, 1.22, 1.15)]
 
 var layout: CityLayout
 var interiors := {}  # id -> Interior
@@ -35,6 +38,9 @@ func _ready() -> void:
 	_build_place(layout.tower_lot())
 	_finish_chunks()
 	_build_street_furniture()
+	var decor := CityDecor.new()
+	decor.city = self
+	add_child(decor)
 
 
 ## A spot on the pavement in front of each place, facing its door.
@@ -44,14 +50,22 @@ func arrival(id: String) -> Transform3D:
 	return Transform3D(Basis(Vector3.UP, interior.global_rotation.y), at)
 
 
+## Solid trunk for a tree planted by the decor pass.
+func add_trunk(at: Vector3, size: float) -> void:
+	_collider(Vector3(0.45, 3.0, 0.45) * Vector3(size, 1.0, size), at + Vector3(0, 1.5, 0))
+
+
 # --- ground and roads ---------------------------------------------------------
 
 func _build_ground() -> void:
 	var extent := layout.half_extent + 30.0
-	var asphalt := Interior._textured("Asphalt026C", 4.0, Color(0.75, 0.75, 0.78))
+	var asphalt := Interior._textured("Asphalt026C", 4.0, Color(0.55, 0.57, 0.63))
+	# Slightly glossy, so the road catches the sun and reflects the city.
+	asphalt.roughness = 0.62
 	_slab(Vector3(extent * 2, 1.0, extent * 2), Vector3(0, -0.5, 0), asphalt)
-	var paving := Interior._textured("PavingStones128", 1.6, Color(0.6, 0.58, 0.56))
-	var courtyard := Interior._textured("Concrete034", 3.0, Color(0.55, 0.55, 0.55))
+	var paving := Interior._textured("PavingStones128", 1.6, Color(0.72, 0.71, 0.7))
+	# Courtyards are lawns: paving texture relief under a grass green.
+	var courtyard := Interior._textured("Concrete034", 3.0, Color(0.34, 0.62, 0.2))
 	for bx in layout.blocks:
 		for bz in layout.blocks:
 			var rect := layout.block_rect(bx, bz)
@@ -204,6 +218,13 @@ func _place_building(mesh: ArrayMesh, transform: Transform3D, lot: Dictionary, w
 	var instance := MeshInstance3D.new()
 	instance.mesh = mesh
 	instance.transform = transform
+	var paint: Color = PAINTS[_rng.randi() % PAINTS.size()]
+	for surface in mesh.get_surface_count():
+		var source := mesh.surface_get_material(surface)
+		var name := source.resource_name
+		if paint != Color.WHITE and (name.begins_with("MI_Trim") or name.begins_with("MI_RedBrick")
+				or name == "MI_Concrete"):
+			instance.set_surface_override_material(surface, _factory.tinted(source, paint))
 	add_child(instance)
 	chunk.details.append(instance)
 
@@ -229,10 +250,11 @@ func _finish_chunks() -> void:
 	var material := StandardMaterial3D.new()
 	material.albedo_texture = _window_texture()
 	material.vertex_color_use_as_albedo = true
-	material.roughness = 0.8
+	material.roughness = 0.45
+	material.metallic = 0.2
 	material.uv1_triplanar = true
 	material.uv1_scale = Vector3(0.5, 1.0 / 3.0, 0.5)
-	var colours := [Color(0.5, 0.34, 0.29), Color(0.55, 0.45, 0.36), Color(0.62, 0.57, 0.45), Color(0.3, 0.34, 0.4)]
+	var colours := [Color(0.55, 0.3, 0.22), Color(0.66, 0.46, 0.3), Color(0.72, 0.62, 0.42), Color(0.22, 0.36, 0.52)]
 	for chunk: Dictionary in _chunks.values():
 		if chunk.boxes.is_empty():
 			continue

@@ -144,8 +144,38 @@ func _canonical(source: Material) -> Material:
 		var copy := source.duplicate() as BaseMaterial3D
 		# Vertex colours are wear masks for the kit's paid shader, not tints.
 		copy.vertex_color_use_as_albedo = false
+		_polish(copy, name)
 		materials[name] = copy
 	return materials[name]
+
+
+## Window materials mirror the sky; masonry gets a little more colour.
+static func _polish(material: BaseMaterial3D, name: String) -> void:
+	if name.begins_with("MI_FakeInterior"):
+		# Rooms seen through reflective glass.
+		material.metallic = 0.55
+		material.roughness = 0.08
+		material.albedo_color = Color(0.45, 0.62, 0.85) if material.albedo_texture == null \
+			else Color(0.75, 0.85, 1.0)
+		if material.albedo_texture == null:
+			material.albedo_color = Color(0.36, 0.5, 0.62)
+			material.metallic = 0.85
+	elif name == "MI_Glass":
+		material.albedo_color = Color(0.2, 0.34, 0.46, 0.55)
+		material.metallic = 0.8
+		material.roughness = 0.05
+	elif name.begins_with("MI_RedBrick"):
+		material.albedo_color = Color(1.12, 0.98, 0.92)
+
+
+## A tinted copy of a masonry material, shared between all buildings using it.
+func tinted(source: Material, tint: Color) -> Material:
+	var key := "%s/%s" % [source.resource_name, tint.to_html()]
+	if not materials.has(key):
+		var copy := source.duplicate() as BaseMaterial3D
+		copy.albedo_color = copy.albedo_color * tint
+		materials[key] = copy
+	return materials[key]
 
 
 static func _relative(node: Node3D, root: Node) -> Transform3D:
