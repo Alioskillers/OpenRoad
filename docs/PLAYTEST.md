@@ -1,5 +1,13 @@
 # Playtest checklist
 
+## City
+
+- [ ] Sprint a few blocks: note stutter and pop-in, and the F3 frame rate
+- [ ] Use Pause > Travel to… and visit all 8 places
+- [ ] Walk in each front door and out each back door
+- [ ] Camera indoors: comfortable or too close?
+- [ ] Looks: streets, buildings, signs, each interior, the tower
+
 ## Milestone 1
 
 Open `build/OpenRoad.app`.

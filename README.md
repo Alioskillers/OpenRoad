@@ -2,7 +2,9 @@
 
 A small original open-world crime game for macOS (Apple silicon), built with Godot 4.8.
 
-**Current state: milestone 1** (movement, camera, controller support, test yard).
+**Current state:** milestone 1 (movement, camera, controller support) plus the city from milestone 3: about 1 km square, with 8 enterable places. No map, GPS, vehicles or people yet.
+
+Pause > **Travel to…** jumps James to any of the 8 places.
 
 ## Build
 
@@ -45,4 +47,5 @@ Remap any of these under Pause > Controls.
 
 - `docs/PLAN.md`: architecture, budget, milestones
 - `docs/PLAYTEST.md`: what to check after each milestone
+- `docs/DOWNLOADS.md`: optional models to download by hand
 - `assets/LICENSES.md`: asset sources

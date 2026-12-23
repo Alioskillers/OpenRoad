@@ -4,7 +4,7 @@ extends Node3D
 
 const RENDER_WIDTH := 1728.0
 
-var yard := TestYard.new()
+var city := City.new()
 var player := Player.new()
 var rig := FollowCamera.new()
 var hud := Hud.new()
@@ -12,13 +12,19 @@ var menu := PauseMenu.new()
 
 
 func _ready() -> void:
-	add_child(yard)
-	player.position = Vector3(0, 0.05, 2)
+	add_child(city)
 	add_child(player)
 	rig.target = player
 	add_child(rig)
 	add_child(hud)
+	menu.city = city
+	menu.travel.connect(travel_to)
 	add_child(menu)
+	hud.city = city
+	hud.player = player
+	# Start at home.
+	var home: Interior = city.interiors["house"]
+	place_player(home.centre(), home.global_rotation.y)
 	get_window().size_changed.connect(_apply_render_scale)
 	Settings.changed.connect(_apply_window_mode)
 	var args := OS.get_cmdline_user_args()
@@ -32,6 +38,22 @@ func _ready() -> void:
 		_apply_window_mode()
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	_apply_render_scale()
+
+
+func travel_to(id: String) -> void:
+	var spot := city.arrival(id)
+	place_player(spot.origin, spot.basis.get_euler().y)
+
+
+## Teleports James, with the camera behind him. yaw 0 looks toward -Z.
+func place_player(at: Vector3, yaw: float) -> void:
+	player.global_position = at
+	player.velocity = Vector3.ZERO
+	player.rotation.y = yaw
+	player.reset_physics_interpolation()
+	rig.yaw = yaw
+	rig.pitch = -0.18
+	rig.snap()
 
 
 func _notification(what: int) -> void:

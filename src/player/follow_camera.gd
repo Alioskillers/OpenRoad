@@ -4,6 +4,7 @@ extends Node3D
 
 const DISTANCE := 3.6
 const SHOULDER := 0.35
+const INDOOR_DISTANCE := 2.3
 const PITCH_MIN := -1.2
 const PITCH_MAX := 0.9
 
@@ -60,6 +61,18 @@ func _process(delta: float) -> void:
 	global_position = global_position.lerp(_anchor(), 1.0 - exp(-18.0 * delta))
 	rotation = Vector3(pitch, yaw, 0.0)
 	target.view_yaw = yaw
+	_arm.spring_length = move_toward(_arm.spring_length, INDOOR_DISTANCE if _under_roof() else DISTANCE, delta * 5.0)
+
+
+## A low ceiling overhead means James is indoors: bring the camera closer.
+func _under_roof() -> bool:
+	var from := target.global_position + Vector3.UP * 1.5
+	var query := PhysicsRayQueryParameters3D.create(from, from + Vector3.UP * 3.0, 1, [target.get_rid()])
+	return not get_world_3d().direct_space_state.intersect_ray(query).is_empty()
+
+
+func snap() -> void:
+	global_position = _anchor()
 
 
 func _anchor() -> Vector3:

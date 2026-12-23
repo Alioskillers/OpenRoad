@@ -1,6 +1,8 @@
 # OpenRoad: build plan
 
-Status: **approved**; milestone 1 built.
+Status: **approved**; milestone 1 built. At your request the city (milestone 3) was brought forward; map, waypoints, A* and minimap from that milestone are still to do, as is day/night.
+
+Measured in the city (empty of people and cars): about 61 FPS, 1% low 46 to 51, peak memory 2.8 GB, 4.3 M triangles per frame on average. **Triangles are over the 2.0 M budget** and need work before traffic and pedestrians arrive.
 
 Decisions from your review:
 - Any downloadable models may be used, favouring detail, as long as the licence allows it.

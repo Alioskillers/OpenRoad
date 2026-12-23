@@ -6,7 +6,9 @@ Sources and licences are listed in assets/LICENSES.md.
 """
 import io
 import json
+import re
 import shutil
+import urllib.parse
 import urllib.request
 import zipfile
 from pathlib import Path
@@ -22,6 +24,9 @@ AMBIENTCG_MAPS = ("Color", "NormalGL", "Roughness", "AmbientOcclusion")
 POLYHAVEN_MODELS = [
     "fire_hydrant", "concrete_road_barrier", "metal_trash_can", "street_lamp_01",
     "wooden_crate_01", "Barrel_01", "painted_wooden_bench", "planter_box_01",
+    "Sofa_01", "GothicBed_01", "Television_01", "CoffeeTable_01", "potted_plant_01",
+    "CashRegister_01",
+    "metal_office_desk", "metal_tool_chest", "old_tyre",
 ]
 POLYHAVEN_HDRI = "kloofendal_48d_partly_cloudy_puresky"
 ARCHIVES = {
@@ -77,6 +82,42 @@ def polyhaven_hdri(name: str) -> None:
     fetch(url, THIRD_PARTY / "sky" / "day.hdr")
 
 
+def city_kit() -> None:
+    """Quaternius Downtown City MegaKit (free Standard edition) from itch.io."""
+    archive = DOWNLOADS / "downtown_city_megakit.zip"
+    if not archive.exists():
+        itch_download("https://quaternius.itch.io/downtown-city-megakit", "Standard", archive)
+    out = THIRD_PARTY / "city"
+    out.mkdir(parents=True, exist_ok=True)
+    with zipfile.ZipFile(archive) as z:
+        for member in z.namelist():
+            name = member.rsplit("/", 1)[-1]
+            is_gltf_folder = "gltf" in member.lower().rsplit("/", 1)[0]
+            if name.startswith("License") or (is_gltf_folder and name.endswith((".gltf", ".bin", ".png", ".jpg"))):
+                (out / name).write_bytes(z.read(member))
+
+
+def itch_download(page_url: str, wanted: str, dest: Path) -> None:
+    """The same steps as clicking "No thanks, just take me to the downloads"."""
+    opener = urllib.request.build_opener(urllib.request.HTTPCookieProcessor())
+    opener.addheaders = list(AGENT.items())
+
+    def post(url: str, csrf: str) -> dict:
+        data = urllib.parse.urlencode({"csrf_token": csrf}).encode()
+        return json.load(opener.open(url, data, timeout=60))
+
+    page = opener.open(page_url, timeout=60).read().decode()
+    csrf = re.search(r'csrf_token" value="([^"]+)"', page).group(1)
+    listing = opener.open(post(f"{page_url}/download_url", csrf)["url"], timeout=60).read().decode()
+    uploads = zip(re.findall(r'data-upload_id="(\d+)"', listing), re.findall(r'title="([^"]+\.zip)"', listing))
+    upload = next(i for i, name in uploads if wanted in name)
+    url = post(f"{page_url}/file/{upload}?source=view_game&as_props=1", csrf)["url"]
+    partial = dest.with_name(dest.name + ".part")
+    with opener.open(url, timeout=900) as src, open(partial, "wb") as out:
+        shutil.copyfileobj(src, out)
+    partial.rename(dest)
+
+
 def main() -> None:
     DOWNLOADS.mkdir(parents=True, exist_ok=True)
     (DOWNLOADS / ".gdignore").touch()
@@ -85,6 +126,7 @@ def main() -> None:
     for name in POLYHAVEN_MODELS:
         polyhaven_model(name)
     polyhaven_hdri(POLYHAVEN_HDRI)
+    city_kit()
     for filename, url in ARCHIVES.items():
         fetch(url, DOWNLOADS / filename)
     print("assets ready")

@@ -1,0 +1,19 @@
+{
+	"blocks": 10,
+	"block_pitch": 96.0,
+	"street": { "asphalt": 9.0, "sidewalk": 3.5 },
+	"avenue": { "asphalt": 14.0, "sidewalk": 4.5 },
+	"avenue_lines": [5],
+	"lot_depth": 16.0,
+	"seed": 7,
+	"tower": { "block": [5, 4], "size": 22.0, "floors": 34 },
+	"places": [
+		{ "id": "house", "name": "James's House", "block": [3, 5], "side": "south", "width": 12.0 },
+		{ "id": "market", "name": "Cornerway Market", "block": [4, 5], "side": "south", "width": 18.0 },
+		{ "id": "gas", "name": "Halcyon Fuel", "block": [6, 5], "side": "south", "width": 30.0 },
+		{ "id": "auto", "name": "Bracket Auto Works", "block": [6, 4], "side": "south", "width": 22.0 },
+		{ "id": "guns", "name": "Ironside Outfitters", "block": [3, 4], "side": "south", "width": 14.0 },
+		{ "id": "jewelry", "name": "Vellum & Stone Jewelers", "block": [5, 5], "side": "north", "width": 14.0 },
+		{ "id": "bank", "name": "Meridian Trust Bank", "block": [4, 4], "side": "south", "width": 24.0 }
+	]
+}

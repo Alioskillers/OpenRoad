@@ -2,20 +2,25 @@ class_name Hud
 extends CanvasLayer
 ## Controls hint and performance overlay. Prompts follow the active device.
 
+var city: City
+var player: Player
+
+var _where := Label.new()
 var _hint := Label.new()
 var _stats := Label.new()
 var _timer := 0.0
 
 
 func _ready() -> void:
-	for label: Label in [_hint, _stats]:
+	for label: Label in [_hint, _stats, _where]:
 		label.add_theme_font_size_override("font_size", 20)
 		label.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.8))
 		label.add_theme_constant_override("outline_size", 6)
 		add_child(label)
 	_hint.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT, Control.PRESET_MODE_MINSIZE, 28)
 	_hint.grow_vertical = Control.GROW_DIRECTION_BEGIN
-	_stats.position = Vector2(28, 22)
+	_stats.position = Vector2(28, 60)
+	_where.position = Vector2(28, 20)
 	_stats.visible = false
 	InputRouter.device_changed.connect(func(_d: int) -> void: refresh())
 	InputRouter.bindings_changed.connect(refresh)
@@ -42,6 +47,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _process(delta: float) -> void:
+	_show_location()
 	_timer -= delta
 	if _timer > 0.0 or not _stats.visible:
 		return
@@ -54,3 +60,15 @@ func _process(delta: float) -> void:
 		Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME) / 1000000.0,
 		InputRouter.joypad_summary(),
 	]
+
+
+## Names the building James is in.
+func _show_location() -> void:
+	_where.text = ""
+	if city == null:
+		return
+	for interior: Interior in city.interiors.values():
+		var local := interior.to_local(player.global_position)
+		if absf(local.x) < interior.width * 0.5 and local.z < interior.front_z() \
+				and local.z > interior.front_z() - interior.depth and local.y < Interior.HEIGHT:
+			_where.text = interior.title

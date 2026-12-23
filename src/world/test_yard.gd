@@ -8,14 +8,11 @@ const PROPS := "res://assets/third_party/props/%s/%s.gltf"
 ## Some files hold two variants side by side: [node name part to drop, sideways offset of the kept one]
 const VARIANTS := {"fire_hydrant": ["_aged", -0.3], "metal_trash_can": ["_rust", 0.5]}
 
-var sun := DirectionalLight3D.new()
-var environment := Environment.new()
-
 var _cache := {}
 
 
 func _ready() -> void:
-	_build_sky()
+	add_child(Daylight.new())
 	_build_ground()
 	_build_structures()
 	_build_props()
@@ -59,38 +56,6 @@ func box(size: Vector3, position_: Vector3, material: Material, degrees := Vecto
 	body.add_child(collider)
 	add_child(body)
 	return body
-
-
-func _build_sky() -> void:
-	var panorama := PanoramaSkyMaterial.new()
-	panorama.panorama = load("res://assets/third_party/sky/day.hdr")
-	var sky := Sky.new()
-	sky.sky_material = panorama
-	environment.background_mode = Environment.BG_SKY
-	environment.sky = sky
-	environment.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
-	environment.ambient_light_energy = 0.8
-	environment.reflected_light_source = Environment.REFLECTION_SOURCE_SKY
-	environment.tonemap_mode = Environment.TONE_MAPPER_AGX
-	environment.tonemap_exposure = 1.1
-	environment.ssao_enabled = true
-	environment.ssao_radius = 0.8
-	environment.glow_enabled = true
-	environment.glow_intensity = 0.3
-	environment.fog_enabled = true
-	environment.fog_density = 0.0015
-	environment.fog_light_color = Color(0.72, 0.78, 0.86)
-	environment.fog_sky_affect = 0.0
-	var world := WorldEnvironment.new()
-	world.environment = environment
-	add_child(world)
-	sun.rotation_degrees = Vector3(-42, -35, 0)
-	sun.light_color = Color(1.0, 0.95, 0.86)
-	sun.light_energy = 1.6
-	sun.shadow_enabled = true
-	sun.directional_shadow_max_distance = 80.0
-	sun.shadow_blur = 1.2
-	add_child(sun)
 
 
 func _build_ground() -> void:

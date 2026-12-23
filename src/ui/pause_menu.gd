@@ -2,6 +2,10 @@ class_name PauseMenu
 extends CanvasLayer
 ## Pause screen with settings, rumble test and control remapping.
 
+signal travel(id: String)
+
+var city: City
+var _places := VBoxContainer.new()
 var _root := Control.new()
 var _main := VBoxContainer.new()
 var _controls := VBoxContainer.new()
@@ -24,12 +28,13 @@ func _ready() -> void:
 	var centre := CenterContainer.new()
 	centre.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_root.add_child(centre)
-	for box: VBoxContainer in [_main, _controls]:
+	for box: VBoxContainer in [_main, _controls, _places]:
 		box.add_theme_constant_override("separation", 10)
 		box.custom_minimum_size.x = 460
 		centre.add_child(box)
 	_build_main()
 	_build_controls()
+	_build_places()
 	InputRouter.bindings_changed.connect(_fill_rows)
 
 
@@ -54,7 +59,7 @@ func _input(event: InputEvent) -> void:
 		toggle()
 		get_viewport().set_input_as_handled()
 	elif _root.visible and event.is_action_pressed("ui_cancel"):
-		if _controls.visible:
+		if _controls.visible or _places.visible:
 			_show_main()
 		else:
 			toggle()
@@ -82,6 +87,7 @@ func _capture(event: InputEvent) -> void:
 func _build_main() -> void:
 	_title(_main, "Paused")
 	_resume = _button(_main, "Resume", toggle)
+	_button(_main, "Travel to…", _show_places)
 	_button(_main, "Controls", _show_controls)
 	_button(_main, "Test vibration", func() -> void:
 		for id in Input.get_connected_joypads():
@@ -105,6 +111,23 @@ func _build_controls() -> void:
 	_controls.add_child(scroll)
 	_button(_controls, "Restore defaults", InputRouter.reset_bindings)
 	_controls_back = _button(_controls, "Back", _show_main)
+
+
+func _build_places() -> void:
+	_title(_places, "Travel to")
+	if city:
+		for id: String in city.interiors:
+			_button(_places, (city.interiors[id] as Interior).title, func() -> void:
+				toggle()
+				travel.emit(id))
+	_button(_places, "Back", _show_main)
+	_places.visible = false
+
+
+func _show_places() -> void:
+	_main.visible = false
+	_places.visible = true
+	(_places.get_child(1) as Control).grab_focus()
 
 
 func _fill_rows() -> void:
@@ -140,6 +163,7 @@ func _fill_rows() -> void:
 
 func _show_main() -> void:
 	_controls.visible = false
+	_places.visible = false
 	_main.visible = true
 	_resume.grab_focus()
 
