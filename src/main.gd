@@ -1,0 +1,56 @@
+extends Node3D
+## Assembles the scene, applies display settings and runs the benchmark when
+## started with: -- --bench [output folder]
+
+const RENDER_WIDTH := 1728.0
+
+var yard := TestYard.new()
+var player := Player.new()
+var rig := FollowCamera.new()
+var hud := Hud.new()
+var menu := PauseMenu.new()
+
+
+func _ready() -> void:
+	add_child(yard)
+	player.position = Vector3(0, 0.05, 2)
+	add_child(player)
+	rig.target = player
+	add_child(rig)
+	add_child(hud)
+	add_child(menu)
+	get_window().size_changed.connect(_apply_render_scale)
+	Settings.changed.connect(_apply_window_mode)
+	var args := OS.get_cmdline_user_args()
+	if args.has("--bench"):
+		var folder := args[args.find("--bench") + 1] if args.size() > args.find("--bench") + 1 else "user://"
+		var bench := Benchmark.new()
+		bench.main = self
+		bench.folder = folder
+		add_child(bench)
+	else:
+		_apply_window_mode()
+		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	_apply_render_scale()
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_FOCUS_OUT and not OS.get_cmdline_user_args().has("--bench"):
+		if not get_tree().paused:
+			menu.toggle()
+
+
+func _apply_window_mode() -> void:
+	var mode := Window.MODE_FULLSCREEN if Settings.get_value("fullscreen") else Window.MODE_WINDOWED
+	if get_window().mode != mode:
+		get_window().mode = mode
+
+
+## Renders 3D at a fixed internal width and upscales with MetalFX; UI stays native.
+func _apply_render_scale() -> void:
+	var viewport := get_viewport()
+	var scale_ := clampf(RENDER_WIDTH / maxf(1.0, get_window().size.x), 0.5, 1.0)
+	var metal := RenderingServer.get_current_rendering_driver_name() == "metal"
+	viewport.scaling_3d_mode = Viewport.SCALING_3D_MODE_METALFX_TEMPORAL if metal \
+		else Viewport.SCALING_3D_MODE_FSR2
+	viewport.scaling_3d_scale = scale_

@@ -1,0 +1,11 @@
+.godot/
+build/
+.DS_Store
+*.log
+# Re-created by tools/fetch_assets.py and tools/build_characters.py
+assets/downloads/
+assets/third_party/
+assets/processed/
+# Raw files you supply: the repository is public and their licences may not allow redistribution
+assets/incoming/*
+!assets/incoming/.gdignore

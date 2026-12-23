@@ -1,0 +1,33 @@
+config_version=5
+
+[application]
+
+config/name="OpenRoad"
+config/version="0.1.0"
+run/main_scene="res://src/main.tscn"
+config/features=PackedStringArray("4.8", "Forward Plus")
+
+[autoload]
+
+Settings="*res://src/core/settings.gd"
+InputRouter="*res://src/core/input_router.gd"
+
+[display]
+
+window/size/viewport_width=1728
+window/size/viewport_height=1117
+window/size/mode=3
+window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
+window/dpi/allow_hidpi=true
+
+[physics]
+
+3d/physics_engine="Jolt Physics"
+common/physics_interpolation=true
+
+[rendering]
+
+textures/vram_compression/import_etc2_astc=true
+anti_aliasing/quality/msaa_3d=0
+lights_and_shadows/directional_shadow/soft_shadow_filter_quality=3
