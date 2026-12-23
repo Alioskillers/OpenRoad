@@ -4,6 +4,8 @@ extends Node3D
 ## lit signs. Everything is instanced and fades out with distance.
 
 const TREE_KINDS := 4
+## Trees nearer than this get full detail; beyond it, the light version.
+const TREE_DETAIL := 45.0
 const AWNINGS := [Color(0.42, 0.09, 0.08), Color(0.08, 0.24, 0.23), Color(0.55, 0.43, 0.22),
 	Color(0.09, 0.13, 0.27), Color(0.24, 0.24, 0.25), Color(0.12, 0.26, 0.13)]
 const NEON := [Color(1.0, 0.2, 0.55), Color(0.15, 0.85, 1.0), Color(1.0, 0.65, 0.1), Color(0.35, 1.0, 0.45)]
@@ -61,8 +63,9 @@ func _plant() -> void:
 	for kind: int in trees:
 		var list: Array[Transform3D] = []
 		list.assign(trees[kind])
-		_instances(TreeBuilder.tree(100 + kind), list, 170.0, true)
-	_instances(TreeBuilder.shrub(7), shrubs, 70.0, false)
+		_instances(TreeBuilder.tree(100 + kind), list, TREE_DETAIL, true)
+		_instances(TreeBuilder.tree(100 + kind, true), list, 170.0, true, null, TREE_DETAIL)
+	_instances(TreeBuilder.shrub(7), shrubs, 50.0, false)
 
 
 func _add_tree(trees: Dictionary, at: Vector3, size: float) -> void:
@@ -136,8 +139,8 @@ func _sign(text: String, at: Vector3, yaw: float, colour: Color) -> void:
 
 ## Instanced copies grouped into cells so each can be culled separately.
 func _instances(mesh: Mesh, transforms: Array[Transform3D], range_end: float, shadows: bool,
-		material: Material = null) -> void:
-	var cell_size := city.layout.pitch * 0.5
+		material: Material = null, range_begin := 0.0) -> void:
+	var cell_size := city.layout.pitch / 3.0
 	var cells := {}
 	for transform in transforms:
 		var cell := Vector2i(floori(transform.origin.x / cell_size), floori(transform.origin.z / cell_size))
@@ -158,6 +161,7 @@ func _instances(mesh: Mesh, transforms: Array[Transform3D], range_end: float, sh
 		instance.multimesh = multi
 		instance.material_override = material
 		instance.position = centre
+		instance.visibility_range_begin = range_begin
 		instance.visibility_range_end = range_end
 		if not shadows:
 			instance.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF

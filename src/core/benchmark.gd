@@ -37,6 +37,15 @@ func _ready() -> void:
 	if args.has("--no-ssr"):
 		for world: WorldEnvironment in main.find_children("*", "WorldEnvironment", true, false):
 			world.environment.ssr_enabled = false
+	# Single effects off, to see what each costs: --off ssao|glow|fog|shadows
+	if args.has("--off"):
+		var effect: String = args[args.find("--off") + 1]
+		for world: WorldEnvironment in main.find_children("*", "WorldEnvironment", true, false):
+			if effect != "shadows":
+				world.environment.set(effect + "_enabled", false)
+		if effect == "shadows":
+			for sun: DirectionalLight3D in main.find_children("*", "DirectionalLight3D", true, false):
+				sun.shadow_enabled = false
 	if args.has("--lod"):
 		get_viewport().mesh_lod_threshold = float(args[args.find("--lod") + 1])
 	if args.has("--shadows"):

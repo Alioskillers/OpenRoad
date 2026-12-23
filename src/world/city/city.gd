@@ -224,6 +224,9 @@ func _place_building(mesh: ArrayMesh, transform: Transform3D, lot: Dictionary, w
 		if paint != Color.WHITE and (name.begins_with("MI_Trim") or name.begins_with("MI_RedBrick")
 				or name == "MI_Concrete"):
 			instance.set_surface_override_material(surface, _factory.tinted(source, paint))
+	# The detailed facade would cost millions of triangles in the shadow passes;
+	# a plain box inside it casts practically the same shadow.
+	instance.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(instance)
 	chunk.details.append(instance)
 
@@ -240,6 +243,15 @@ func _place_building(mesh: ArrayMesh, transform: Transform3D, lot: Dictionary, w
 	occluder.position = middle
 	occluder.basis = yaw
 	add_child(occluder)
+	var proxy := MeshInstance3D.new()
+	var shade := BoxMesh.new()
+	shade.size = Vector3(width - 0.3, solid_height, depth - 0.3)
+	proxy.mesh = shade
+	proxy.position = middle
+	proxy.basis = yaw
+	proxy.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
+	proxy.visibility_range_end = 220.0
+	add_child(proxy)
 	chunk.boxes.append([Transform3D(yaw, centre - (chunk.hlod as Node3D).position
 		+ Vector3(0, height * 0.5, 0)), Vector3(width, height, depth), tint])
 
