@@ -1,5 +1,20 @@
 # Playtest checklist
 
+## Milestone 2: driving
+
+- [ ] Walk up to a car outside James's house: the "Get in" prompt appears
+- [ ] Drive all four cars: do speed, weight and steering feel different and right?
+- [ ] R2 and L2 respond to how far you press; L2 reverses once stopped
+- [ ] Handbrake slides the tail round a corner
+- [ ] Drive over kerbs; crash into a wall and another car
+- [ ] Condition drops, the controller shakes, smoke appears below 40%
+- [ ] Refuel beside a pump at Halcyon Fuel
+- [ ] Repair on the road in front of Bracket Auto Works
+- [ ] You cannot get out while moving
+- [ ] Engine sound: tell me if it grates
+- [ ] Camera: does it swing back behind the car at a comfortable speed?
+- [ ] Looks: car shapes, colours, James at the wheel
+
 ## City
 
 - [ ] Sprint a few blocks: note stutter and pop-in, and the F3 frame rate

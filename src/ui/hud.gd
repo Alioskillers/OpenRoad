@@ -4,6 +4,11 @@ extends CanvasLayer
 
 var city: City
 var player: Player
+var fleet: Fleet
+
+var _car := Label.new()
+var _prompt := Label.new()
+var _was_driving := false
 
 var _where := Label.new()
 var _hint := Label.new()
@@ -12,7 +17,7 @@ var _timer := 0.0
 
 
 func _ready() -> void:
-	for label: Label in [_hint, _stats, _where]:
+	for label: Label in [_hint, _stats, _where, _car, _prompt]:
 		label.add_theme_font_size_override("font_size", 20)
 		label.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.8))
 		label.add_theme_constant_override("outline_size", 6)
@@ -20,6 +25,14 @@ func _ready() -> void:
 	_hint.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT, Control.PRESET_MODE_MINSIZE, 28)
 	_hint.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	_stats.position = Vector2(28, 60)
+	_car.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT, Control.PRESET_MODE_MINSIZE, 28)
+	_car.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	_car.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	_car.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_car.add_theme_font_size_override("font_size", 28)
+	_prompt.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM, Control.PRESET_MODE_MINSIZE, 150)
+	_prompt.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	_prompt.add_theme_font_size_override("font_size", 26)
 	_where.position = Vector2(28, 20)
 	_stats.visible = false
 	InputRouter.device_changed.connect(func(_d: int) -> void: refresh())
@@ -38,6 +51,14 @@ func refresh() -> void:
 		"%s  Menu      %s  Performance" % [
 			InputRouter.prompt("pause"), InputRouter.prompt("debug_stats")],
 	]
+	if fleet and fleet.current:
+		rows = [
+			"%s  Accelerate      %s  Brake / reverse      %s  Steer" % [InputRouter.prompt("accelerate"),
+				InputRouter.prompt("brake"), "Left stick" if on_pad else "A D"],
+			"%s  Handbrake      %s  Get out      %s  Look" % [InputRouter.prompt("handbrake"),
+				InputRouter.prompt("interact"), look],
+			rows[2],
+		]
 	_hint.text = "\n".join(rows)
 
 
@@ -48,6 +69,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _process(delta: float) -> void:
 	_show_location()
+	_show_car()
 	_timer -= delta
 	if _timer > 0.0 or not _stats.visible:
 		return
@@ -60,6 +82,18 @@ func _process(delta: float) -> void:
 		Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME) / 1000000.0,
 		InputRouter.joypad_summary(),
 	]
+
+
+func _show_car() -> void:
+	if fleet == null:
+		return
+	var car := fleet.current
+	if (car != null) != _was_driving:
+		_was_driving = car != null
+		refresh()
+	_prompt.text = fleet.message
+	_car.text = "" if car == null else "%s\n%d km/h\nFuel  %d%%\nCondition  %d%%" % [
+		car.spec.name, roundi(car.speed_kmh()), ceili(car.fuel_fraction() * 100), ceili(car.health)]
 
 
 ## Names the building James is in.

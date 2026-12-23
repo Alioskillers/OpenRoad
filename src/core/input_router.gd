@@ -20,6 +20,10 @@ var actions := {
 	"walk": ["Walk slowly", ["key", KEY_ALT], []],
 	"jump": ["Jump", ["key", KEY_SPACE], ["button", JOY_BUTTON_X]],
 	"crouch": ["Crouch", ["key", KEY_C], ["button", JOY_BUTTON_LEFT_STICK]],
+	"interact": ["Get in or out", ["key", KEY_F], ["button", JOY_BUTTON_Y]],
+	"accelerate": ["Accelerate", ["key", KEY_W], ["axis", JOY_AXIS_TRIGGER_RIGHT, 1]],
+	"brake": ["Brake and reverse", ["key", KEY_S], ["axis", JOY_AXIS_TRIGGER_LEFT, 1]],
+	"handbrake": ["Handbrake", ["key", KEY_SPACE], ["button", JOY_BUTTON_RIGHT_SHOULDER]],
 	"camera_reset": ["Centre camera", ["mouse", MOUSE_BUTTON_MIDDLE], ["button", JOY_BUTTON_RIGHT_STICK]],
 	"pause": ["Pause", ["key", KEY_ESCAPE], ["button", JOY_BUTTON_START]],
 	"look_left": ["Look left", [], ["axis", JOY_AXIS_RIGHT_X, -1]],
@@ -28,6 +32,10 @@ var actions := {
 	"look_down": ["Look down", [], ["axis", JOY_AXIS_RIGHT_Y, 1]],
 	"debug_stats": ["Performance overlay", ["key", KEY_F3], ["button", JOY_BUTTON_BACK]],
 }
+
+## These two groups are never active together, so they may share inputs.
+const DRIVING := ["accelerate", "brake", "handbrake"]
+const ON_FOOT := ["move_forward", "move_back", "sprint", "walk", "jump", "crouch"]
 
 var device := Device.KEYBOARD
 
@@ -81,11 +89,15 @@ func rebind(action: String, slot: String, spec: Array) -> void:
 	# Swap with whatever already uses this input, so two actions never share it.
 	var previous := binding(action, slot, overrides)
 	for other: String in actions:
-		if other != action and binding(other, slot, overrides) == spec:
+		if other != action and _clash(action, other) and binding(other, slot, overrides) == spec:
 			overrides["%s/%s" % [other, slot]] = previous
 	overrides["%s/%s" % [action, slot]] = spec
 	Settings.set_value("bindings", overrides)
 	apply_bindings()
+
+
+static func _clash(a: String, b: String) -> bool:
+	return not ((DRIVING.has(a) and ON_FOOT.has(b)) or (ON_FOOT.has(a) and DRIVING.has(b)))
 
 
 func reset_bindings() -> void:

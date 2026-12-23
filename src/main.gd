@@ -14,6 +14,7 @@ var player := Player.new()
 var rig := FollowCamera.new()
 var hud := Hud.new()
 var menu := PauseMenu.new()
+var fleet := Fleet.new()
 
 
 func _ready() -> void:
@@ -21,7 +22,12 @@ func _ready() -> void:
 	add_child(player)
 	rig.target = player
 	add_child(rig)
+	fleet.city = city
+	fleet.player = player
+	fleet.rig = rig
+	add_child(fleet)
 	add_child(hud)
+	hud.fleet = fleet
 	menu.city = city
 	menu.travel.connect(travel_to)
 	add_child(menu)
@@ -53,6 +59,7 @@ func travel_to(id: String) -> void:
 
 ## Teleports James, with the camera behind him. yaw 0 looks toward -Z.
 func place_player(at: Vector3, yaw: float) -> void:
+	fleet.leave(true)
 	player.global_position = at
 	player.velocity = Vector3.ZERO
 	player.rotation.y = yaw

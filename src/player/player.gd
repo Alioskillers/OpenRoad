@@ -21,6 +21,8 @@ const STEP_HEIGHT := 0.35
 
 var state := State.IDLE
 var crouching := false
+## James is in a car: hidden, without collision, moved by the Fleet.
+var driving := false
 ## Set by the camera every frame: the yaw that "forward" refers to.
 var view_yaw := 0.0
 ## Tests and benchmarks drive the player with these instead of the input map.
@@ -49,8 +51,26 @@ func _ready() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed("crouch"):
+	if event.is_action_pressed("crouch") and not driving:
 		set_crouching(not crouching)
+
+
+func set_driving(value: bool) -> void:
+	if value:
+		set_crouching(false)
+	driving = value
+	visible = not value
+	if value:
+		_collider.disabled = true
+		set_physics_process(false)
+		return
+	# Physics sees a teleport as a very fast movement that would fling the car,
+	# so James only becomes solid again once he has arrived beside it.
+	for i in 2:
+		await get_tree().physics_frame
+	if not driving:
+		_collider.disabled = false
+		set_physics_process(true)
 
 
 func set_crouching(value: bool) -> void:

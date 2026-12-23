@@ -9,6 +9,9 @@ const PITCH_MIN := -1.2
 const PITCH_MAX := 0.9
 
 var target: Player
+## Set while driving.
+var car: Car
+var _look_idle := 0.0
 var yaw := 0.0
 var pitch := -0.18
 
@@ -35,12 +38,31 @@ func _ready() -> void:
 	global_position = _anchor()
 
 
+func follow_car(value: Car) -> void:
+	if car:
+		_arm.remove_excluded_object(car.get_rid())
+	car = value
+	if car:
+		_arm.add_excluded_object(car.get_rid())
+		yaw = _car_yaw()
+		pitch = -0.2
+	camera.h_offset = 0.0 if car else SHOULDER
+	snap()
+
+
+## The camera yaw that looks along the car's nose.
+func _car_yaw() -> float:
+	var ahead := car.global_basis.z
+	return atan2(-ahead.x, -ahead.z)
+
+
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 		var sensitivity: float = Settings.get_value("mouse_sensitivity")
 		turn(-event.relative.x * sensitivity, -event.relative.y * sensitivity)
+		_look_idle = 0.0
 	elif event.is_action_pressed("camera_reset"):
-		yaw = target.rotation.y
+		yaw = _car_yaw() if car else target.rotation.y
 		pitch = -0.18
 
 
@@ -58,14 +80,24 @@ func _process(delta: float) -> void:
 		var shaped := look * look.length()
 		var speed: float = Settings.get_value("stick_sensitivity") * delta
 		turn(-shaped.x * speed, -shaped.y * speed * 0.7)
+		_look_idle = 0.0
+	_look_idle += delta
+	# Swing back behind a moving car once the player stops steering the view.
+	if car and _look_idle > 1.2 and car.forward_speed() > 2.0:
+		yaw = lerp_angle(yaw, _car_yaw(), 1.0 - exp(-2.5 * delta))
 	global_position = global_position.lerp(_anchor(), 1.0 - exp(-18.0 * delta))
 	rotation = Vector3(pitch, yaw, 0.0)
 	target.view_yaw = yaw
-	_arm.spring_length = move_toward(_arm.spring_length, INDOOR_DISTANCE if _under_roof() else DISTANCE, delta * 5.0)
+	var wanted := INDOOR_DISTANCE if _under_roof() else DISTANCE
+	if car:
+		wanted = car.spec.length + 2.0
+	_arm.spring_length = move_toward(_arm.spring_length, wanted, delta * 8.0)
 
 
 ## A low ceiling overhead means James is indoors: bring the camera closer.
 func _under_roof() -> bool:
+	if car:
+		return false
 	var from := target.global_position + Vector3.UP * 1.5
 	var query := PhysicsRayQueryParameters3D.create(from, from + Vector3.UP * 3.0, 1, [target.get_rid()])
 	return not get_world_3d().direct_space_state.intersect_ray(query).is_empty()
@@ -76,5 +108,7 @@ func snap() -> void:
 
 
 func _anchor() -> Vector3:
+	if car:
+		return car.get_global_transform_interpolated().origin + Vector3.UP * 1.9
 	var height := 1.15 if target.crouching else 1.55
 	return target.get_global_transform_interpolated().origin + Vector3.UP * height
