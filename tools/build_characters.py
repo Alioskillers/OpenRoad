@@ -7,12 +7,15 @@ Animations come from Quaternius' Universal Animation Library and are retargeted
 onto the MakeHuman "game_engine" skeleton.
 """
 import importlib
+import importlib.util
 import shutil
 import sys
 import zipfile
 from pathlib import Path
 
+import bmesh
 import bpy
+from mathutils.bvhtree import BVHTree
 from mathutils import Quaternion, Vector
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -21,15 +24,33 @@ OUT = ROOT / "assets" / "processed" / "characters"
 MH = DOWNLOADS / "mh"
 UAL = DOWNLOADS / "ual"
 
+# Name fragments of the clothing meshes that hide skin.
+GARMENTS = ("polo", "cargo", "suit", "shirt", "pants", "jeans")
+
 CHARACTERS = {
+    # James is modelled on the user's MetaHuman "Mason": broad full face, wide
+    # nose, full lips, stubble, heavy build.
     "james": {
-        "macro": {"gender": 1.0, "age": 0.52, "muscle": 0.66, "weight": 0.5,
-                  "proportions": 0.75, "height": 0.62},
-        "race": {"caucasian": 0.7, "african": 0.15, "asian": 0.15},
+        "macro": {"gender": 1.0, "age": 0.55, "muscle": 0.85, "weight": 0.66,
+                  "proportions": 0.55, "height": 0.6},
+        "race": {"caucasian": 0.8, "african": 0.05, "asian": 0.15},
         "skin": "young_caucasian_male",
-        "hair": "short04",
-        "eyes": "brown",
-        "clothes": ["male_casualsuit05", "shoes04"],
+        "hair": None,
+        "eyes": "brownlight",
+        "eye_shade": 0.68,
+        "brows": False,  # they come from the reference picture
+        "clothes": ["namuhekam_male_polo_shirt", "cortu_cargo_pants", "shoes04"],
+        "shape": {
+            "head/head-fat-incr": 0.35, "head/head-round": 0.1, "head/head-scale-horiz-incr": 0.35,
+            "cheek/l-cheek-volume-incr": 0.2, "cheek/r-cheek-volume-incr": 0.2,
+            "chin/chin-width-incr": 0.55, "chin/chin-bones-incr": 0.3,
+            "neck/neck-scale-horiz-incr": 0.7, "neck/neck-scale-depth-incr": 0.4, "neck/neck-double-incr": 0.0,
+            "nose/nose-scale-horiz-incr": 0.45, "nose/nose-nostrils-width-incr": 0.5,
+            "nose/nose-width3-incr": 0.35,
+            "mouth/mouth-lowerlip-volume-incr": 0.15,
+        },
+        "face_texture": "assets/incoming/mason/thumbnail_0.png",
+        "reference": "assets/incoming/mason/reference.png",
     },
 }
 
@@ -80,7 +101,22 @@ def mpfb_service(module: str, name: str):
     return getattr(importlib.import_module(f"{base}.services.{module}"), name)
 
 
+def load_tool(name: str):
+    spec = importlib.util.spec_from_file_location(name, ROOT / "tools" / f"{name}.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def mpfb_targets() -> Path:
+    base = next(k for k in sys.modules if k.endswith(".mpfb") or k == "mpfb")
+    return Path(sys.modules[base].__file__).parent / "data" / "targets"
+
+
 def unpack_sources() -> None:
+    for pack in ("shirts01", "pants01"):
+        with zipfile.ZipFile(DOWNLOADS / f"{pack}_cc0.zip") as z:
+            z.extractall(MH)
     if not (MH / "skins").exists():
         with zipfile.ZipFile(DOWNLOADS / "makehuman_system_assets_cc0.zip") as z:
             z.extractall(MH)
@@ -100,6 +136,8 @@ def build_human(spec: dict):
     macro.update(spec["macro"])
     macro["race"] = dict(spec["race"])
     base = humans.create_human(macro_detail_dict=macro, feet_on_ground=True)
+    for target, weight in spec.get("shape", {}).items():
+        targets.load_target(base, str(mpfb_targets() / f"{target}.target.gz"), weight=weight)
     rig = humans.add_builtin_rig(base, "game_engine")
 
     skin = MH / "skins" / spec["skin"] / f"{spec['skin']}.mhmat"
@@ -118,8 +156,11 @@ def build_human(spec: dict):
 
     eyes = add("eyes", "low-poly", "Eyes")
     _textured_material(eyes, "eyes", MH / "eyes" / "materials" / f"{spec['eyes']}_eye.png")
-    add("hair", spec["hair"], "Hair")
-    add("eyebrows", "eyebrow001", "Eyebrows")
+    _shade_texture(eyes, spec.get("eye_shade", 1.0))
+    if spec["hair"]:
+        add("hair", spec["hair"], "Hair")
+    if spec.get("brows", True):
+        add("eyebrows", "eyebrow001", "Eyebrows")
     add("eyelashes", "eyelashes01", "Eyelashes")
     for item in spec["clothes"]:
         add("clothes", item, "Clothes")
@@ -139,6 +180,17 @@ def _textured_material(obj, name: str, texture: Path) -> None:
     obj.data.materials.append(material)
 
 
+def _shade_texture(obj, amount: float) -> None:
+    if amount == 1.0:
+        return
+    image = next(n.image for n in obj.data.materials[0].node_tree.nodes if n.type == "TEX_IMAGE")
+    pixels = list(image.pixels)
+    for channel in range(3):
+        pixels[channel::4] = [value * amount for value in pixels[channel::4]]
+    image.pixels.foreach_set(pixels)
+    image.pack()
+
+
 def finish_meshes(rig) -> None:
     """Freeze the body shape and delete hidden geometry so it exports cleanly."""
     for obj in [o for o in bpy.data.objects if o.type == "MESH" and o.find_armature() == rig]:
@@ -154,6 +206,40 @@ def finish_meshes(rig) -> None:
                 bpy.ops.object.modifier_apply(modifier=modifier.name)
             else:
                 obj.modifiers.remove(modifier)
+
+
+def apply_likeness(spec: dict, base, rig, skin_path: Path) -> None:
+    """Copy a specific face, if its (private, untracked) source files are here."""
+    texture = spec.get("face_texture")
+    if not texture or not (ROOT / texture).exists():
+        return
+    tool = load_tool("skin_transfer")
+    tool.transfer(base, ROOT / texture, skin_path)
+    reference = ROOT / spec["reference"]
+    if reference.exists():
+        tool.reshape(base, rig.children)
+        tool.project_reference(base, reference, skin_path)
+    else:
+        tool.soften_eyebrows(rig.children)
+
+
+def strip_covered_skin(body, rig) -> None:
+    """Delete skin lying under clothing, so it cannot poke through when bending."""
+    depsgraph = bpy.context.evaluated_depsgraph_get()
+    garments = [BVHTree.FromObject(o, depsgraph) for o in rig.children
+                if o.type == "MESH" and o != body and any(item in o.name for item in GARMENTS)]
+    work = bmesh.new()
+    work.from_mesh(body.data)
+    work.normal_update()
+    covered = {v for v in work.verts
+               if any(tree.ray_cast(v.co, v.normal, 0.04)[0] for tree in garments)}
+    # Keep a rim of skin inside every opening (collar, sleeves).
+    for _ring in range(2):
+        covered = {v for v in covered if all(e.other_vert(v) in covered for e in v.link_edges)}
+    bmesh.ops.delete(work, geom=[f for f in work.faces if all(v in covered for v in f.verts)],
+                     context="FACES")
+    work.to_mesh(body.data)
+    work.free()
 
 
 def import_animation_source():
@@ -271,6 +357,9 @@ def main() -> None:
         bpy.ops.wm.read_homefile(use_empty=True)
         _base, rig = build_human(CHARACTERS[name])
         finish_meshes(rig)
+        texture = CHARACTERS[name].get("face_texture")
+        apply_likeness(CHARACTERS[name], _base, rig, OUT / f"{name}_skin.png")
+        strip_covered_skin(_base, rig)
         rig.name = "Rig"
         source, added = import_animation_source()
         baked = retarget(source, rig)
@@ -287,4 +376,5 @@ def main() -> None:
         print(f"BUILT {name}: {triangles} triangles, {len(baked)} clips")
 
 
-main()
+if __name__ == "__main__":
+    main()

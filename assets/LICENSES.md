@@ -11,8 +11,16 @@ Downloaded by `tools/fetch_assets.py`. None are stored in git.
 | Downtown City MegaKit (Standard), by Quaternius | City buildings and doors | https://quaternius.itch.io/downtown-city-megakit | CC0 1.0 |
 | qwantani_afternoon_puresky | Sky | https://polyhaven.com | CC0 1.0 |
 | MakeHuman system assets (skin, hair, eyes, clothes) | Characters | https://static.makehumancommunity.org/assets/assetpacks.html | CC0 1.0 |
-| MakeHuman clothing packs shirts01, pants01, suits01, shoes01 (downloaded, not yet used) | Character outfits | https://static.makehumancommunity.org/assets/assetpacks.html | CC0 1.0 |
+| MakeHuman clothing packs shirts01, pants01, suits01, shoes01 (James wears a polo shirt and cargo trousers from these) | Character outfits | https://static.makehumancommunity.org/assets/assetpacks.html | CC0 1.0 |
 | Universal Animation Library (Standard), by Quaternius | Character animations | https://opengameart.org/content/universal-animation-library | CC0 1.0 |
+
+## Supplied by the player (never stored in git)
+
+| Files | Used for | Notes |
+|---|---|---|
+| `assets/incoming/mason/`: textures taken from `mason.mhpkg` (an Epic MetaHuman) and a reference render `reference.png` | James's face, beard and hair colour | MetaHuman content is under Epic's licence, not CC0. Check its current terms before giving the app to anyone else. The built app contains textures made from these files. |
+
+Without these files, `tools/build_characters.py` still builds James, with the stock MakeHuman face.
 
 ## Tools used to build assets
 
