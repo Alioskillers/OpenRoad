@@ -33,9 +33,24 @@ func _ready() -> void:
 		box.custom_minimum_size.x = 460
 		centre.add_child(box)
 	_build_main()
+	_main.add_child(_credits())
 	_build_controls()
 	_build_places()
 	InputRouter.bindings_changed.connect(_fill_rows)
+
+
+## The car models' licence (CC BY 4.0) asks for their authors to be named.
+func _credits() -> Label:
+	var authors := {}
+	for car: Dictionary in JSON.parse_string(FileAccess.get_file_as_string("res://data/cars.json")).values():
+		authors[car.author] = true
+	var label := Label.new()
+	label.text = "Car models from Sketchfab, CC BY 4.0, adapted:\n" + ", ".join(authors.keys())
+	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	label.add_theme_font_size_override("font_size", 12)
+	label.modulate = Color(1, 1, 1, 0.6)
+	return label
 
 
 func toggle() -> void:

@@ -385,7 +385,7 @@ func _furnish_auto(front: float, back: float) -> void:
 	_put("car_lift", 5.8, -6.0, 0.0, false)
 	for x in [4.25, 7.35]:
 		_solid(Vector3(0.3, 2.8, 0.35), Vector3(x, 1.6, -6.0))
-	var car: Node3D = (load(Car.MODEL % "saloon") as PackedScene).instantiate()
+	var car: Node3D = (load(Car.MODEL % "impala") as PackedScene).instantiate()
 	car.position = Vector3(5.8, 1.32, -6.0)
 	add_child(car)
 	for mesh_: MeshInstance3D in car.find_children("*", "MeshInstance3D", true, false):
@@ -401,7 +401,7 @@ func _furnish_auto(front: float, back: float) -> void:
 	_item("lubricant_spray", 4.9, FLOOR_Y + 1.03, back + 0.5)
 	_item("oil_tin", 5.15, FLOOR_Y + 1.03, back + 0.55, 30.0)
 	# A second job waiting on the floor.
-	var waiting: Node3D = (load(Car.MODEL % "pickup") as PackedScene).instantiate()
+	var waiting: Node3D = (load(Car.MODEL % "silverado") as PackedScene).instantiate()
 	waiting.position = Vector3(-4.4, FLOOR_Y, -6.6)
 	waiting.rotation_degrees.y = 90.0
 	add_child(waiting)

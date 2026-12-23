@@ -1,7 +1,7 @@
 extends "res://tests/case.gd"
 
 ## A flat floor with one car standing on it.
-func _car(kind := "saloon"):
+func _car(kind := "impala"):
 	var floor_body := StaticBody3D.new()
 	var shape := CollisionShape3D.new()
 	var box := BoxShape3D.new()
@@ -39,6 +39,17 @@ func test_every_car_rests_upright_accelerates_and_brakes() -> void:
 		check(car.health > 99.0, "%s took damage from normal driving: %.0f" % [kind, car.health])
 		cleanup()
 		_nodes.clear()
+
+func test_a_parked_car_shows_its_wheels_at_the_corners() -> void:
+	var car = load("res://src/vehicles/car.gd").create("impala", Color.RED)
+	car.freeze = true
+	add(car)
+	await physics_frames(10)
+	var wheels: Array = car.find_children("wheel_*", "MeshInstance3D", true, false)
+	check(wheels.size() == 4, "found %d wheels" % wheels.size())
+	for wheel: Node3D in wheels:
+		var at: Vector3 = car.to_local(wheel.global_position)
+		check(absf(at.x) > 0.5 and absf(at.z) > 0.8, "%s is at %s" % [wheel.name, at])
 
 func test_steering_turns_left_and_right() -> void:
 	for direction in [1.0, -1.0]:
@@ -132,7 +143,7 @@ func test_driving_and_walking_may_share_keys() -> void:
 func test_ramming_a_parked_car_does_not_launch_either_one() -> void:
 	for speed_up in [50, 130, 260]:
 		var car = await _car()
-		var other = load("res://src/vehicles/car.gd").create("sports", Color.BLUE)
+		var other = load("res://src/vehicles/car.gd").create("porsche_930", Color.BLUE)
 		other.position = Vector3(0, 0.1, 4.0 + speed_up * 0.12)
 		add(other)
 		car.throttle_input = 1.0

@@ -3,150 +3,243 @@
 		"uid": "91b2d4d7fe5b4197928c2f0315e24a67",
 		"title": "[FREE] Ford Crown Victoria 2005",
 		"author": "Velrifea",
-		"licence": "CC Attribution"
+		"licence": "CC Attribution",
+		"name": "Halden Marshal",
+		"class": "saloon",
+		"length": 5.38
 	},
 	"mercedes_e": {
 		"uid": "820387a848a8449eb6565ff35e74388a",
 		"title": "Mersedes-Benz E-class w212",
 		"author": "BlackSnow02",
-		"licence": "CC Attribution"
+		"licence": "CC Attribution",
+		"name": "Kestrel E2",
+		"class": "saloon",
+		"length": 4.87,
+		"flip": true,
+		"paint": "^Body_Color$"
 	},
 	"bmw_5": {
 		"uid": "c2910a4e0d154f2ebdc41e6265eaaac3",
 		"title": "BMW 5-Series Sedan (G30) LCI",
 		"author": "Car2022",
-		"licence": "CC Attribution"
+		"licence": "CC Attribution",
+		"name": "Orvik 540",
+		"class": "saloon",
+		"length": 4.96
 	},
 	"charger": {
 		"uid": "264bca6cac51466e8e7e1ce872a7cb09",
 		"title": "Dodge Charger SRT8 (LD)",
 		"author": "Car2022",
-		"licence": "CC Attribution"
+		"licence": "CC Attribution",
+		"name": "Brannock Stampede",
+		"class": "saloon",
+		"length": 5.07,
+		"flip": true
 	},
 	"impala": {
 		"uid": "6ef0344d844d4b5fa88d96aaa7771dce",
 		"title": "2014 Chevrolet Impala",
 		"author": "ddiaz-design",
-		"licence": "CC Attribution"
+		"licence": "CC Attribution",
+		"name": "Halden Courser",
+		"class": "saloon",
+		"length": 5.11,
+		"paint": "^carpaint$"
 	},
 	"malibu": {
 		"uid": "fc07e847ec6c4dbaa02d53e1110a6dd7",
 		"title": "2016 Chevrolet Malibu 2.0 T Premier",
 		"author": "ddiaz-design",
-		"licence": "CC Attribution"
+		"licence": "CC Attribution",
+		"name": "Halden Tide",
+		"class": "saloon",
+		"length": 4.92
 	},
 	"town_car": {
 		"uid": "9828f80360c644d6981bd6c6cee3fb57",
 		"title": "[FREE] 2010 Lincoln Town Car",
 		"author": "Velrifea",
-		"licence": "CC Attribution"
+		"licence": "CC Attribution",
+		"name": "Regent Sovereign",
+		"class": "saloon",
+		"length": 5.5,
+		"flip": true
 	},
 	"porsche_930": {
 		"uid": "de1ffd344c41481892511f7fd332c136",
 		"title": "Porsche 911 (930) Turbo 1975",
 		"author": "Lexyc16",
-		"licence": "CC Attribution"
+		"licence": "CC Attribution",
+		"name": "Vexa Strale",
+		"class": "sports",
+		"length": 4.29
 	},
 	"challenger": {
 		"uid": "38a1fd572beb433fa2d26d8c1070c8fa",
 		"title": "( FREE ) Dodge Challenger SRT",
 		"author": "Lambo_SC04",
-		"licence": "CC Attribution"
+		"licence": "CC Attribution",
+		"name": "Brannock Riot",
+		"class": "sports",
+		"length": 5.02,
+		"paint": "^Carosserie$"
 	},
 	"mustang": {
 		"uid": "0eaa7a16796540f29461ddae05ecdeb3",
 		"title": "Ford Mustang Shelby GT500",
 		"author": "saitoyang",
-		"licence": "CC Attribution"
+		"licence": "CC Attribution",
+		"name": "Coltrane GT",
+		"class": "sports",
+		"length": 4.8,
+		"paint": "^carpaint$"
 	},
 	"f430": {
 		"uid": "52d13d3b2bbc4803a94e682fe958fea7",
 		"title": "2005 Ferrari F430",
 		"author": "ddiaz-design",
-		"licence": "CC Attribution"
+		"licence": "CC Attribution",
+		"name": "Vexa Corsa",
+		"class": "sports",
+		"length": 4.51,
+		"paint": "Exterior_mm_ext"
 	},
 	"countach": {
 		"uid": "75acd9a580574e128c0886d2bc5a2b21",
 		"title": "1989 Lamborghini Countach 25th Anniversary",
 		"author": "ddiaz-design",
-		"licence": "CC Attribution"
+		"licence": "CC Attribution",
+		"name": "Vexa Lama",
+		"class": "sports",
+		"length": 4.14,
+		"paint": "CarPaint"
 	},
 	"camaro": {
 		"uid": "cf2c1a032fa14828b94176ad526821f3",
 		"title": "2012 Chevrolet Camaro ZL1",
 		"author": "ddiaz-design",
-		"licence": "CC Attribution"
+		"licence": "CC Attribution",
+		"name": "Coltrane ZL",
+		"class": "sports",
+		"length": 4.84,
+		"paint": "Paint_Metal"
 	},
 	"eldorado": {
 		"uid": "7ca034dcd8454d6ebd7aca4a2d0bab2b",
 		"title": "Cadillac El Dorado Biarritz",
 		"author": "Car2022",
-		"licence": "CC Attribution"
+		"licence": "CC Attribution",
+		"name": "Regent Flamingo",
+		"class": "saloon",
+		"length": 5.72,
+		"flip": true,
+		"paint": "caddy1"
 	},
 	"silverado": {
 		"uid": "08a09b18850a4216a8f37e3878802074",
 		"title": "Silverado 2020",
 		"author": "brayaj691",
-		"licence": "CC Attribution"
+		"licence": "CC Attribution",
+		"name": "Brannock Hauler",
+		"class": "pickup",
+		"length": 5.3,
+		"paint": "pintura"
 	},
 	"f150": {
 		"uid": "6fc70619af194e1f97b90ca42b90e40c",
 		"title": "Ford F150",
 		"author": "brayaj691",
-		"licence": "CC Attribution"
+		"licence": "CC Attribution",
+		"name": "Coltrane Ranchman",
+		"class": "pickup",
+		"length": 5.9
 	},
 	"express_van": {
 		"uid": "ed2a0b37a01e4e51ba5b82c35d4a9dae",
 		"title": "2003 Chevrolet Express GMC Savana 2500 Cargo Van",
 		"author": "ddiaz-design",
-		"licence": "CC Attribution"
+		"licence": "CC Attribution",
+		"name": "Porter Cargo",
+		"class": "van",
+		"length": 5.7,
+		"paint": "^CGphong5SG"
 	},
 	"transit_connect": {
 		"uid": "cfc37483d256407c9ad6225b1beac319",
 		"title": "2014 Ford Transit Connect Cargo",
 		"author": "tonielpro520",
-		"licence": "CC Attribution"
+		"licence": "CC Attribution",
+		"name": "Porter Mini",
+		"class": "van",
+		"length": 4.8
 	},
 	"hummer_h3": {
 		"uid": "ab21fe767ce840f1a9a3c577dfa3eda3",
 		"title": "[FREE] 2010 Hummer H3",
 		"author": "Velrifea",
-		"licence": "CC Attribution"
+		"licence": "CC Attribution",
+		"name": "Ridgeback H",
+		"class": "suv",
+		"length": 4.78,
+		"flip": true
 	},
 	"velar": {
 		"uid": "494c03e056674423a8ca2e2af0c01eef",
 		"title": "Land Rover Range Rover Velar",
 		"author": "Car2022",
-		"licence": "CC Attribution"
+		"licence": "CC Attribution",
+		"name": "Ashford Vale",
+		"class": "suv",
+		"length": 4.8
 	},
 	"evoque": {
 		"uid": "153bd367de584c398f75aef1c94eabfa",
 		"title": "Land Rover Range Rover Evoque",
 		"author": "Car2022",
-		"licence": "CC Attribution"
+		"licence": "CC Attribution",
+		"name": "Ashford Quill",
+		"class": "suv",
+		"length": 4.36
 	},
 	"crv": {
 		"uid": "91c6673859444597bf006a0ef8570005",
 		"title": "2025 Honda CR-V 1.5 VTEC Turbo CVT",
 		"author": "palma123.jaat",
-		"licence": "CC Attribution"
+		"licence": "CC Attribution",
+		"name": "Kestrel Trail",
+		"class": "suv",
+		"length": 4.7,
+		"paint": "^paint"
 	},
 	"tahoe": {
 		"uid": "1dd78851ba384230a8d21385be473f3b",
 		"title": "tahoe, chevrolet",
 		"author": "brayaj691",
-		"licence": "CC Attribution"
+		"licence": "CC Attribution",
+		"name": "Halden Summit",
+		"class": "suv",
+		"length": 5.1,
+		"flip": true
 	},
 	"civic": {
 		"uid": "55a283b166f24747898b8ade1f6982e0",
 		"title": "Civic Type R 2023",
 		"author": "adrianaflak09",
-		"licence": "CC Attribution"
+		"licence": "CC Attribution",
+		"name": "Kestrel R",
+		"class": "sports",
+		"length": 4.59,
+		"paint": "^Paint$"
 	},
 	"police_caprice": {
 		"uid": "52757b210548435ca377e850930d0638",
 		"title": "2013 Chevrolet Caprice Police",
 		"author": "ddiaz-design",
-		"licence": "CC Attribution"
+		"licence": "CC Attribution",
+		"name": "Halden Patrol",
+		"class": "saloon",
+		"length": 5.18
 	}
 }

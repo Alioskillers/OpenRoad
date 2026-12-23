@@ -6,7 +6,11 @@ extends Node3D
 const COLOURS := [Color(0.52, 0.03, 0.02), Color(0.03, 0.12, 0.38), Color(0.75, 0.76, 0.78),
 	Color(0.02, 0.02, 0.025), Color(0.85, 0.55, 0.03), Color(0.04, 0.24, 0.15), Color(0.55, 0.57, 0.6),
 	Color(0.9, 0.9, 0.88)]
-const PARKED := 18
+const PARKED := 20
+## One of each class waits outside James's house.
+const AT_HOME := ["impala", "porsche_930", "silverado", "express_van"]
+## Kept off the street until the police arrive.
+const RESERVED := ["police_caprice"]
 ## Cars further than this from James are frozen: they cost no physics time.
 const AWAKE_DISTANCE := 45.0
 const LITRES_PER_SECOND := 6.0
@@ -194,9 +198,11 @@ func _park_cars() -> void:
 	var kerb: float = layout.data.street.asphalt * 0.5 - 1.15
 	# One of each near home, along the street outside the front door.
 	var road: float = layout.line(6)
-	var kinds := Car.specs().keys()
-	for i in kinds.size():
-		spawn(kinds[i], Vector3(home.x - 4.0 + i * 8.0, 0.1, road - kerb), PI / 2, COLOURS[i])
+	for i in AT_HOME.size():
+		spawn(AT_HOME[i], Vector3(home.x - 4.0 + i * 8.0, 0.1, road - kerb), PI / 2, COLOURS[i])
+	# Every other model gets parked somewhere before any repeats.
+	var kinds := Car.specs().keys().filter(
+		func(kind: String) -> bool: return not kind in AT_HOME and not kind in RESERVED)
 	# The rest are scattered along other streets.
 	var taken := []
 	while taken.size() < PARKED:
@@ -211,4 +217,4 @@ func _park_cars() -> void:
 		var east_west := rng.randf() < 0.5
 		var at := Vector3(along, 0.1, across) if east_west else Vector3(across, 0.1, along)
 		var yaw := (PI / 2 if east_west else 0.0) + (PI if side > 0.0 else 0.0)
-		spawn(kinds[rng.randi() % kinds.size()], at, yaw, COLOURS[rng.randi() % COLOURS.size()])
+		spawn(kinds[(taken.size() - 1) % kinds.size()], at, yaw, COLOURS[rng.randi() % COLOURS.size()])

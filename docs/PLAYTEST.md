@@ -7,6 +7,12 @@
 - [ ] Walk and drive along a pavement. Bins, benches, hydrants and lamp posts are solid.
 - [ ] Press F3 at the gas station, in the mini market and at a junction, and note the FPS.
 
+## New cars (25 models)
+
+- [ ] Drive one of each outside James's house: saloon, sports car, pickup, van.
+- [ ] Find a few more around town. Note any with a wheel in the wrong place, a hole in the body or an odd colour.
+- [ ] Check James's position in the seat. In some cars he may sit too high or too low.
+
 ## Milestone 2: driving
 
 - [ ] Walk up to a car outside James's house: the "Get in" prompt appears

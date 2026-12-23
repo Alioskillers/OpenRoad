@@ -17,7 +17,8 @@ blender --online-mode --command extension install --enable blender_org.mpfb
 
 python3 -I tools/fetch_assets.py            # download CC0 assets
 blender -b --python tools/build_characters.py
-blender -b --python tools/build_vehicles.py
+python3 -I tools/fetch_cars.py              # car models; needs API_TOKEN=<Sketchfab token> in .env
+blender -b --python tools/import_cars.py
 blender -b --python tools/build_props.py
 godot --headless --import
 ```

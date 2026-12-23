@@ -1,7 +1,7 @@
 class_name Car
 extends VehicleBody3D
 ## One drivable car: suspension and engine, fuel, crash damage, smoke and sound.
-## The model comes from tools/build_vehicles.py and faces +Z.
+## The model comes from tools/import_cars.py and faces +Z.
 
 signal crashed(severity: float)
 
@@ -14,9 +14,10 @@ const CRASH_DELTA := 2.5
 
 static var _specs := {}
 static var _paints := {}
+static var _tamed_materials := {}
 static var _engine_loop: AudioStreamWAV
 
-var kind := "saloon"
+var kind := "impala"
 var spec: Dictionary
 var fuel := 0.0
 var health := 100.0
@@ -31,6 +32,8 @@ var steer_input := 0.0
 var handbrake_input := false
 
 var _last_velocity := Vector3.ZERO
+## [physics wheel, visible wheel] pairs.
+var _wheels: Array[Array] = []
 var _smoke: CPUParticles3D
 var _engine := AudioStreamPlayer3D.new()
 
@@ -108,6 +111,13 @@ func place(at: Vector3, yaw: float) -> void:
 
 func _physics_process(delta: float) -> void:
 	_check_crash()
+	# A car that has never been simulated reports its wheels at its centre, so
+	# the visible wheels stay where they were modelled until physics runs.
+	if not freeze:
+		for pair in _wheels:
+			var physical: VehicleWheel3D = pair[0]
+			if physical.position != Vector3.ZERO:
+				(pair[1] as Node3D).transform = physical.transform
 	if driven and not scripted:
 		throttle_input = Input.get_action_strength("accelerate")
 		brake_input = Input.get_action_strength("brake")
@@ -188,8 +198,10 @@ func _build_model() -> void:
 		mesh.visibility_range_end = 180.0
 		for i in mesh.mesh.get_surface_count():
 			var material := mesh.mesh.surface_get_material(i)
-			if material.resource_name == "paint":
+			if material.resource_name.begins_with("paint"):
 				mesh.set_surface_override_material(i, _paint(material, paint))
+			else:
+				mesh.set_surface_override_material(i, _tamed(material))
 	var radius: float = spec.wheel_radius
 	var sag := 9.8 / (4.0 * STIFFNESS)
 	for end in ["f", "r"]:
@@ -208,16 +220,43 @@ func _build_model() -> void:
 			wheel.wheel_roll_influence = 0.25
 			wheel.use_as_steering = end == "f"
 			wheel.use_as_traction = end == "r"
-			visual.get_parent().remove_child(visual)
-			visual.owner = null
-			visual.position = Vector3.ZERO
-			wheel.add_child(visual)
 			add_child(wheel)
+			_wheels.append([wheel, visual])
 	add_child(model)
 
 
+## Downloaded materials include pure white paint and opaque white windows,
+## which bloom in sunlight. Darkens windows and caps how bright anything is.
+static func _tamed(source: Material) -> Material:
+	if not _tamed_materials.has(source):
+		var result := source
+		var base := source as BaseMaterial3D
+		if base:
+			var label := base.resource_name.to_lower()
+			var window := ["glass", "window", "windshield", "winshield"].any(
+				func(word: String) -> bool: return word in label)
+			var lamp := ["light", "lamp", "red", "orange"].any(
+				func(word: String) -> bool: return word in label)
+			var colour := base.albedo_color
+			# Some windscreens are unnamed: bright and see-through.
+			window = window or (base.transparency != BaseMaterial3D.TRANSPARENCY_DISABLED
+				and colour.get_luminance() > 0.6)
+			if window and not lamp:
+				var copy := base.duplicate() as BaseMaterial3D
+				copy.albedo_color = Color(0.1, 0.13, 0.16, colour.a)
+				copy.metallic = 0.6
+				copy.roughness = 0.08
+				result = copy
+			elif colour.v > 0.82 and colour.get_luminance() > 0.45:
+				var copy := base.duplicate() as BaseMaterial3D
+				copy.albedo_color = Color.from_hsv(colour.h, colour.s, 0.74, colour.a)
+				result = copy
+		_tamed_materials[source] = result
+	return _tamed_materials[source]
+
+
 func _paint(source: Material, colour: Color) -> Material:
-	var key := colour.to_html()
+	var key := "%d %s" % [source.get_instance_id(), colour.to_html()]
 	if not _paints.has(key):
 		var copy := source.duplicate() as BaseMaterial3D
 		copy.albedo_color = colour
@@ -227,17 +266,13 @@ func _paint(source: Material, colour: Color) -> Material:
 	return _paints[key]
 
 
+## A box for the body and a smaller one for the cabin on top of it.
 func _build_collision() -> void:
-	var belt: float = spec.belt[spec.belt.size() / 2][1]
-	var roof := 0.0
-	for point: Array in spec.cabin:
-		roof = maxf(roof, point[1])
+	var belt: float = spec.height * 0.62
 	var floor_height: float = spec.clearance + 0.08
 	_box(Vector3(spec.width, belt - floor_height, spec.length), Vector3(0, (belt + floor_height) * 0.5, 0))
-	var first: float = spec.cabin[0][0]
-	var last: float = spec.cabin[spec.cabin.size() - 1][0]
-	_box(Vector3(spec.width * 0.75, roof - belt, spec.length * (last - first) * 0.75),
-		Vector3(0, (roof + belt) * 0.5, spec.length * (0.5 - (first + last) * 0.5)))
+	_box(Vector3(spec.width * 0.75, spec.height - belt, spec.length * 0.45),
+		Vector3(0, (spec.height + belt) * 0.5, -spec.length * 0.05))
 
 
 func _box(size: Vector3, at: Vector3) -> void:
