@@ -1,5 +1,12 @@
 # Playtest checklist
 
+## Furnished rooms and streets
+
+- [ ] Walk through every interior from front door to back door. Nothing blocks the way.
+- [ ] Look at the shelves, counters and furniture up close. Note anything floating, sunk into the floor or facing the wrong way.
+- [ ] Walk and drive along a pavement. Bins, benches, hydrants and lamp posts are solid.
+- [ ] Press F3 at the gas station, in the mini market and at a junction, and note the FPS.
+
 ## Milestone 2: driving
 
 - [ ] Walk up to a car outside James's house: the "Get in" prompt appears

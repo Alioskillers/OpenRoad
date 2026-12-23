@@ -36,3 +36,12 @@ textures/default_filters/anisotropic_filtering_level=4
 textures/default_filters/texture_mipmap_bias=-0.4
 mesh_lod/lod_change/threshold_pixels=3.0
 lights_and_shadows/directional_shadow/soft_shadow_filter_quality=3
+
+[importer_defaults]
+
+texture={
+"compress/high_quality": false,
+"compress/mode": 2,
+"detect_3d/compress_to": 0,
+"mipmaps/generate": true
+}

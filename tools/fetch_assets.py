@@ -20,15 +20,11 @@ THIRD_PARTY = ROOT / "assets" / "third_party"  # imported by Godot
 AGENT = {"User-Agent": "OpenRoad-asset-fetch"}
 
 AMBIENTCG = ["Asphalt026C", "PavingStones128", "PavingStones136", "Concrete034", "Concrete042A",
-             "Bricks090", "Bricks097", "PaintedPlaster017", "Grass004", "Bark012", "LeafSet024"]
+             "Bricks090", "Bricks097", "PaintedPlaster017", "Grass004", "Bark012", "LeafSet024",
+             "Wood049", "Metal032", "Fabric030"]
 AMBIENTCG_MAPS = ("Color", "NormalGL", "Roughness", "AmbientOcclusion", "Opacity")
-POLYHAVEN_MODELS = [
-    "fire_hydrant", "concrete_road_barrier", "metal_trash_can", "street_lamp_01",
-    "wooden_crate_01", "Barrel_01", "painted_wooden_bench", "planter_box_01",
-    "Sofa_01", "GothicBed_01", "Television_01", "CoffeeTable_01", "potted_plant_01",
-    "CashRegister_01",
-    "metal_office_desk", "metal_tool_chest", "old_tyre",
-]
+# Poly Haven models, listed with their triangle budgets for build_props.py.
+POLYHAVEN_MODELS = sorted(json.loads((ROOT / "data" / "props.json").read_text()))
 POLYHAVEN_HDRI = "qwantani_afternoon_puresky"
 ARCHIVES = {
     # MakeHuman community clothing packs (CC0).
@@ -71,7 +67,11 @@ def ambientcg(name: str) -> None:
 
 
 def polyhaven_model(name: str) -> None:
-    entry = fetch_json(f"https://api.polyhaven.com/files/{name}")["gltf"]["1k"]["gltf"]
+    files = fetch_json(f"https://api.polyhaven.com/files/{name}")
+    if "gltf" not in files:
+        print(f"skip {name}: no glTF version")
+        return
+    entry = files["gltf"]["1k"]["gltf"]
     out = THIRD_PARTY / "props" / name
     fetch(entry["url"], out / f"{name}.gltf")
     for relative, info in entry["include"].items():

@@ -6,8 +6,21 @@ extends Node3D
 const TREE_KINDS := 4
 ## Trees nearer than this get full detail; beyond it, the light version.
 const TREE_DETAIL := 45.0
-const AWNINGS := [Color(0.42, 0.09, 0.08), Color(0.08, 0.24, 0.23), Color(0.55, 0.43, 0.22),
-	Color(0.09, 0.13, 0.27), Color(0.24, 0.24, 0.25), Color(0.12, 0.26, 0.13)]
+const AWNINGS := ["awning_red", "awning_green", "awning_blue"]
+## Street furniture: model, how often, collider size (zero for none), draw distance.
+const FURNITURE := [
+	["fire_hydrant", 3, Vector3(0.4, 0.8, 0.4), 70.0],
+	["metal_trash_can", 4, Vector3(1.4, 0.9, 0.5), 70.0],
+	["painted_wooden_bench", 4, Vector3(1.2, 0.9, 0.5), 70.0],
+	["mailbox", 2, Vector3(0.55, 1.2, 0.5), 70.0],
+	["parking_meter", 4, Vector3(0.15, 1.3, 0.15), 50.0],
+	["utility_box_01", 1, Vector3(0.55, 1.1, 0.45), 80.0],
+	["utility_box_02", 1, Vector3(0.95, 1.1, 0.45), 80.0],
+	["trashbag", 2, Vector3.ZERO, 50.0],
+	["bicycle_rack", 2, Vector3(1.7, 0.9, 0.5), 60.0],
+	["planter_box_02", 2, Vector3(1.25, 0.45, 0.47), 60.0],
+	["bus_shelter", 1, Vector3.ZERO, 130.0],
+]
 const NEON := [Color(1.0, 0.2, 0.55), Color(0.15, 0.85, 1.0), Color(1.0, 0.65, 0.1), Color(0.35, 1.0, 0.45)]
 const SHOP_NAMES := ["CAFÉ LUMEN", "NOODLE HOUSE", "BLOOM & CO", "VINYL ALLEY", "SUNSET DINER",
 	"PIXEL REPAIR", "CORNER BAKERY", "HOTEL MARLOW", "JUICE BAR", "BOOKS & BREW", "TAILOR", "PHARMACY"]
@@ -20,6 +33,7 @@ var _rng := RandomNumberGenerator.new()
 func _ready() -> void:
 	_rng.seed = int(city.layout.data.seed) + 9
 	_plant()
+	_furnish_streets()
 	_dress_shopfronts()
 
 
@@ -95,29 +109,105 @@ func _near_back_door(at: Vector3, places: Array) -> bool:
 	return false
 
 
+## Furniture along the kerb, between the trees and lamp posts, and the odd
+## manhole cover in the road.
+func _furnish_streets() -> void:
+	var layout := city.layout
+	var places := layout.places().values()
+	var pool := []
+	for entry: Array in FURNITURE:
+		for i in int(entry[1]):
+			pool.append(entry)
+	var found := {}  # model -> transforms
+	var seen := {}
+	for bx in layout.blocks:
+		for bz in layout.blocks:
+			var rect := layout.block_rect(bx, bz)
+			var kerb := rect.grow(layout.data.street.sidewalk - 0.95)
+			for t: float in [0.07, 0.215, 0.5, 0.785, 0.93]:
+				# [point, the way the object's front faces: toward the road]
+				for spot: Array in [
+						[Vector2(kerb.position.x + kerb.size.x * t, kerb.position.y), PI],
+						[Vector2(kerb.position.x + kerb.size.x * t, kerb.end.y), 0.0],
+						[Vector2(kerb.position.x, kerb.position.y + kerb.size.y * t), -PI / 2],
+						[Vector2(kerb.end.x, kerb.position.y + kerb.size.y * t), PI / 2]]:
+					var point: Vector2 = spot[0]
+					if _rng.randf() > 0.6 or _blocks_a_place(point, places):
+						continue
+					var entry: Array = pool[_rng.randi() % pool.size()]
+					var model: String = entry[0]
+					var yaw: float = spot[1]
+					# Benches turn their backs to the road.
+					if model == "painted_wooden_bench":
+						yaw += PI
+					var at := Vector3(point.x, City.KERB, point.y)
+					found.get_or_add(model, []).append(Transform3D(Basis(Vector3.UP, yaw), at))
+					seen[model] = entry[3]
+					var size: Vector3 = entry[2]
+					if size != Vector3.ZERO:
+						city.add_solid(size, at + Vector3(0, size.y * 0.5, 0), yaw)
+					elif model == "bus_shelter":
+						city.add_solid(Vector3(3.2, 2.4, 0.15), at + Basis(Vector3.UP, yaw) * Vector3(0, 1.2, -0.6), yaw)
+			found.get_or_add("water_manhole_cover", []).append(_scattered(Vector3(
+				rect.position.x + _rng.randf() * rect.size.x, -0.045,
+				rect.end.y + layout.data.street.sidewalk + 2.0), 1.0))
+			# Clutter in the courtyard, by the back walls.
+			var yard := rect.grow(-layout.data.lot_depth - 0.8)
+			if Vector2i(bx, bz) != layout.tower_block():
+				for i in 6:
+					var at := Vector3(_rng.randf_range(yard.position.x, yard.end.x), City.KERB,
+						yard.position.y if i % 2 == 0 else yard.end.y)
+					if _near_back_door(at, places):
+						continue
+					var model: String = ["Barrel_01", "wooden_crate_01", "trashbag", "metal_trash_can",
+						"exterior_aircon_unit", "cardboard_box_01"][_rng.randi() % 6]
+					found.get_or_add(model, []).append(_scattered(at, 1.0))
+	seen.merge({"water_manhole_cover": 45.0, "Barrel_01": 55.0, "wooden_crate_01": 55.0,
+		"exterior_aircon_unit": 55.0, "cardboard_box_01": 45.0})
+	for model: String in found:
+		var list: Array[Transform3D] = []
+		list.assign(found[model])
+		var reach: float = seen.get(model, 55.0)
+		_instances(Props.mesh(model), list, reach, reach > 65.0)
+
+
+## Awnings, lit signs, pavement cafes and air conditioners on the buildings.
 func _dress_shopfronts() -> void:
-	var awnings: Array[Array] = []
-	awnings.resize(AWNINGS.size())
-	for i in awnings.size():
-		awnings[i] = []
+	var found := {}
 	for lot in city.layout.lots:
-		if not lot.place.is_empty() or _rng.randf() > 0.55:
+		if not lot.place.is_empty():
 			continue
 		var basis := Basis(Vector3.UP, lot.yaw)
 		var front: Vector3 = lot.position + Vector3(0, City.KERB, 0)
-		var colour := _rng.randi() % AWNINGS.size()
-		var width: float = lot.width - 1.0
-		var tilt := basis * Basis(Vector3.RIGHT, 0.32)
-		awnings[colour].append(Transform3D(tilt.scaled_local(Vector3(width, 1, 1)), front + basis * Vector3(0, 3.0, 0.75)))
 		if _rng.randf() < 0.5:
-			_sign(SHOP_NAMES[_rng.randi() % SHOP_NAMES.size()], front + basis * Vector3(0, 3.55, 0.55),
-				lot.yaw, NEON[_rng.randi() % NEON.size()])
-	var cloth := BoxMesh.new()
-	cloth.size = Vector3(1.0, 0.07, 1.5)
-	for i in AWNINGS.size():
+			var model: String = AWNINGS[_rng.randi() % AWNINGS.size()]
+			var stretch := Vector3((lot.width - 1.0) / 3.0, 1, 1)
+			found.get_or_add(model, []).append(
+				Transform3D(basis.scaled_local(stretch), front + basis * Vector3(0, 2.95, 0.05)))
+			if _rng.randf() < 0.5:
+				_sign(SHOP_NAMES[_rng.randi() % SHOP_NAMES.size()], front + basis * Vector3(0, 3.6, 0.35),
+					lot.yaw, NEON[_rng.randi() % NEON.size()])
+			var out := front + basis * Vector3(lot.width * 0.28, 0, 0.75)
+			match _rng.randi() % 6:
+				0:
+					found.get_or_add("outdoor_table_chair_set_01", []).append(
+						Transform3D(basis * Basis(Vector3.UP, PI / 2), out))
+					city.add_solid(Vector3(1.8, 0.8, 0.8), out + Vector3(0, 0.4, 0), lot.yaw)
+				1:
+					found.get_or_add("standing_chalkboard_01", []).append(Transform3D(basis, out))
+				2:
+					found.get_or_add("potted_plant_02", []).append(Transform3D(basis, out - basis.z * 0.3))
+				3:
+					var wall := out - basis.z * 0.35
+					found.get_or_add("vending_machine", []).append(Transform3D(basis, wall))
+					city.add_solid(Vector3(0.95, 1.9, 0.72), wall + Vector3(0, 0.95, 0), lot.yaw)
+		if _rng.randf() < 0.25:
+			found.get_or_add("exterior_aircon_unit", []).append(Transform3D(basis,
+				front + basis * Vector3(lot.width * _rng.randf_range(-0.3, 0.3), 3.9, 0.22)))
+	for model: String in found:
 		var list: Array[Transform3D] = []
-		list.assign(awnings[i])
-		_instances(cloth, list, 160.0, false, Interior._flat(AWNINGS[i], 0.45))
+		list.assign(found[model])
+		_instances(Props.mesh(model), list, 130.0 if model in AWNINGS else 55.0, false)
 
 
 func _sign(text: String, at: Vector3, yaw: float, colour: Color) -> void:

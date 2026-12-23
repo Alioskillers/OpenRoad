@@ -98,7 +98,7 @@ func _build_structures() -> void:
 
 func _build_props() -> void:
 	for x in [-18.0, -6.0, 6.0, 18.0]:
-		_prop("street_lamp_01", Vector3(x, 0.16, -6.8), 0.0, false)
+		Props.put(self, "street_lamp", Vector3(x, 0.16, -6.8), 0.0, false)
 	_prop("fire_hydrant", Vector3(3.0, 0.16, -7.0), 20.0, false)
 	_prop("painted_wooden_bench", Vector3(-4.0, 0.16, -13.2), 0.0, false)
 	_prop("planter_box_01", Vector3(1.5, 0.16, -13.4), 0.0, false)

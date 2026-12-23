@@ -50,6 +50,11 @@ func arrival(id: String) -> Transform3D:
 	return Transform3D(Basis(Vector3.UP, interior.global_rotation.y), at)
 
 
+## An invisible box, so street furniture cannot be walked or driven through.
+func add_solid(size: Vector3, at: Vector3, yaw: float) -> void:
+	_collider(size, at).rotation.y = yaw
+
+
 ## Solid trunk for a tree planted by the decor pass.
 func add_trunk(at: Vector3, size: float) -> void:
 	_collider(Vector3(0.45, 3.0, 0.45) * Vector3(size, 1.0, size), at + Vector3(0, 1.5, 0))
@@ -302,10 +307,8 @@ func _window_texture() -> ImageTexture:
 # --- street furniture ---------------------------------------------------------
 
 func _build_street_furniture() -> void:
-	var poles: Array[Transform3D] = []
-	var heads: Array[Transform3D] = []
+	var lamps: Array[Transform3D] = []
 	var signals: Array[Transform3D] = []
-	var lenses: Array[Array] = [[], [], []]
 	for bx in layout.blocks:
 		for bz in layout.blocks:
 			var rect := layout.block_rect(bx, bz)
@@ -319,9 +322,8 @@ func _build_street_furniture() -> void:
 						[Vector2(outer.position.x, outer.position.y + outer.size.y * t), PI / 2],
 						[Vector2(outer.end.x, outer.position.y + outer.size.y * t), -PI / 2]]:
 					var at := Vector3(point[0].x, KERB, point[0].y)
-					var turn := Basis(Vector3.UP, point[1])
-					poles.append(Transform3D(turn, at + Vector3(0, 2.5, 0)))
-					heads.append(Transform3D(turn, at + Vector3(0, 5.0, 0) + turn * Vector3(0, 0, -0.45)))
+					# The arm reaches out over the road.
+					lamps.append(Transform3D(Basis(Vector3.UP, point[1] + PI), at))
 					_collider(Vector3(0.18, 5.0, 0.18), at + Vector3(0, 2.5, 0))
 	# Traffic lights at every junction with an avenue.
 	for i in layout.blocks + 1:
@@ -333,33 +335,10 @@ func _build_street_furniture() -> void:
 					layout.line(j) + corner.y * (layout.road(j).asphalt * 0.5 + 0.6))
 				if absf(at.x) > layout.half_extent or absf(at.z) > layout.half_extent:
 					continue
-				var turn := Basis(Vector3.UP, atan2(corner.x, corner.y) - PI / 4)
-				signals.append(Transform3D(turn, at + Vector3(0, 3.55, 0)))
-				poles.append(Transform3D(Basis.IDENTITY.scaled(Vector3(1.2, 0.68, 1.2)), at + Vector3(0, 1.7, 0)))
-				for lamp in 3:
-					lenses[lamp].append(Transform3D(turn, at + Vector3(0, 3.85 - lamp * 0.3, 0) + turn.z * 0.17))
+				signals.append(Transform3D(Basis(Vector3.UP, atan2(corner.x, corner.y) - PI / 4), at))
 				_collider(Vector3(0.25, 3.4, 0.25), at + Vector3(0, 1.7, 0))
-	var metal := Interior._flat(Color(0.12, 0.13, 0.15), 0.45)
-	var pole := CylinderMesh.new()
-	pole.top_radius = 0.06
-	pole.bottom_radius = 0.09
-	pole.height = 5.0
-	pole.radial_segments = 8
-	pole.rings = 0
-	_multimesh(pole, metal, poles, 260.0)
-	var head := BoxMesh.new()
-	head.size = Vector3(0.3, 0.14, 1.0)
-	_multimesh(head, metal, heads, 260.0)
-	var housing := BoxMesh.new()
-	housing.size = Vector3(0.34, 0.96, 0.3)
-	_multimesh(housing, metal, signals, 200.0)
-	var lens := BoxMesh.new()
-	lens.size = Vector3(0.18, 0.18, 0.05)
-	var colours := [Color(0.8, 0.08, 0.05), Color(0.35, 0.25, 0.02), Color(0.03, 0.25, 0.08)]
-	for lamp in 3:
-		var list: Array[Transform3D] = []
-		list.assign(lenses[lamp])
-		_multimesh(lens, Interior._flat(colours[lamp], 0.3), list, 120.0)
+	_multimesh(Props.mesh("street_lamp"), null, lamps, 200.0)
+	_multimesh(Props.mesh("traffic_light"), null, signals, 140.0)
 
 
 # --- helpers ------------------------------------------------------------------

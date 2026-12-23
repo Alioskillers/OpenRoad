@@ -1,0 +1,381 @@
+{
+ "russian_food_cans_01": {
+  "tris": 220,
+  "texture": 512
+ },
+ "long_life_food": {
+  "tris": 500,
+  "texture": 512
+ },
+ "wine_bottles_01": {
+  "tris": 900,
+  "texture": 512
+ },
+ "bleach_bottle": {
+  "tris": 200,
+  "texture": 512
+ },
+ "all_purpose_cleaner": {
+  "tris": 250,
+  "texture": 512
+ },
+ "multi_cleaner_bottle": {
+  "tris": 220,
+  "texture": 512
+ },
+ "plastic_bottle_gallon": {
+  "tris": 220,
+  "texture": 512
+ },
+ "food_apple_01": {
+  "tris": 600,
+  "texture": 512
+ },
+ "lemon": {
+  "tris": 120,
+  "texture": 512
+ },
+ "croissant": {
+  "tris": 200,
+  "texture": 512
+ },
+ "jug_01": {
+  "tris": 300,
+  "texture": 512
+ },
+ "oil_tin": {
+  "tris": 200,
+  "texture": 512
+ },
+ "lubricant_spray": {
+  "tris": 200,
+  "texture": 512
+ },
+ "spray_paint_bottles": {
+  "tris": 350,
+  "texture": 512
+ },
+ "cleaner_tin_01": {
+  "tris": 180,
+  "texture": 512
+ },
+ "cigarette_pack": {
+  "tris": 120,
+  "texture": 512
+ },
+ "can_rusted": {
+  "tris": 150,
+  "texture": 512
+ },
+ "electric_stove": {
+  "tris": 3000,
+  "texture": 512
+ },
+ "vintage_microwave": {
+  "tris": 2000,
+  "texture": 512
+ },
+ "vintage_electric_kettle": {
+  "tris": 900,
+  "texture": 512
+ },
+ "painted_wooden_cabinet": {
+  "tris": 2200,
+  "texture": 512
+ },
+ "painted_wooden_nightstand": {
+  "tris": 470,
+  "texture": 512
+ },
+ "dining_table": {
+  "tris": 1048,
+  "texture": 1024
+ },
+ "dining_chair_02": {
+  "tris": 2000,
+  "texture": 512
+ },
+ "sofa_03": {
+  "tris": 4000,
+  "texture": 1024
+ },
+ "mid_century_lounge_chair": {
+  "tris": 3000,
+  "texture": 512
+ },
+ "modern_arm_chair_01": {
+  "tris": 3000,
+  "texture": 512
+ },
+ "ClassicConsole_01": {
+  "tris": 3000,
+  "texture": 512
+ },
+ "GothicCabinet_01": {
+  "tris": 4000,
+  "texture": 1024
+ },
+ "ceiling_fan": {
+  "tris": 2500,
+  "texture": 512
+ },
+ "wall_clock": {
+  "tris": 900,
+  "texture": 512
+ },
+ "fancy_picture_frame_01": {
+  "tris": 900,
+  "texture": 512
+ },
+ "boombox": {
+  "tris": 1500,
+  "texture": 512
+ },
+ "classic_laptop": {
+  "tris": 2000,
+  "texture": 512
+ },
+ "desk_lamp_arm_01": {
+  "tris": 2000,
+  "texture": 512
+ },
+ "throw_pillows_01": {
+  "tris": 2000,
+  "texture": 512
+ },
+ "ceramic_vase_01": {
+  "tris": 2500,
+  "texture": 512
+ },
+ "marble_bust_01": {
+  "tris": 2500,
+  "texture": 512
+ },
+ "Chandelier_01": {
+  "tris": 5000,
+  "texture": 512
+ },
+ "modern_ceiling_lamp_01": {
+  "tris": 1200,
+  "texture": 512
+ },
+ "hanging_industrial_lamp": {
+  "tris": 1500,
+  "texture": 512
+ },
+ "mounted_fluorescent_lights": {
+  "tris": 600,
+  "texture": 512
+ },
+ "security_camera_01": {
+  "tris": 1200,
+  "texture": 512
+ },
+ "korean_fire_extinguisher_01": {
+  "tris": 1500,
+  "texture": 512
+ },
+ "medical_box": {
+  "tris": 800,
+  "texture": 512
+ },
+ "bolt_action_rifle_7_62": {
+  "tris": 2500,
+  "texture": 512
+ },
+ "service_pistol": {
+  "tris": 2000,
+  "texture": 512,
+  "half": true
+ },
+ "ammo_box": {
+  "tris": 500,
+  "texture": 512
+ },
+ "binoculars": {
+  "tris": 1200,
+  "texture": 512
+ },
+ "machete": {
+  "tris": 600,
+  "texture": 512
+ },
+ "hatchet": {
+  "tris": 700,
+  "texture": 512
+ },
+ "wooden_military_crate": {
+  "tris": 2500,
+  "texture": 512
+ },
+ "baseball_bat": {
+  "tris": 400,
+  "texture": 512
+ },
+ "crowbar_01": {
+  "tris": 300,
+  "texture": 512
+ },
+ "bench_vice_01": {
+  "tris": 1500,
+  "texture": 512
+ },
+ "drill_press_01": {
+  "tris": 4000,
+  "texture": 512
+ },
+ "old_military_compressor": {
+  "tris": 5000,
+  "texture": 512
+ },
+ "metal_toolbox": {
+  "tris": 1500,
+  "texture": 512
+ },
+ "tool_cart": {
+  "tris": 4000,
+  "texture": 512
+ },
+ "hand_truck": {
+  "tris": 1500,
+  "texture": 512
+ },
+ "rusted_wheel_rim_01": {
+  "tris": 1500,
+  "texture": 512
+ },
+ "tire_pump": {
+  "tris": 800,
+  "texture": 512
+ },
+ "metal_jerrycan": {
+  "tris": 1500,
+  "texture": 512
+ },
+ "portable_generator": {
+  "tris": 3000,
+  "texture": 512
+ },
+ "cardboard_box_01": {
+  "tris": 400,
+  "texture": 512
+ },
+ "utility_box_01": {
+  "tris": 800,
+  "texture": 512
+ },
+ "utility_box_02": {
+  "tris": 900,
+  "texture": 512
+ },
+ "exterior_aircon_unit": {
+  "tris": 1500,
+  "texture": 512,
+  "half": true
+ },
+ "water_manhole_cover": {
+  "tris": 300,
+  "texture": 512
+ },
+ "korean_public_payphone_01": {
+  "tris": 2500,
+  "texture": 512
+ },
+ "trashbag": {
+  "tris": 900,
+  "texture": 512
+ },
+ "outdoor_table_chair_set_01": {
+  "tris": 3500,
+  "texture": 1024
+ },
+ "standing_chalkboard_01": {
+  "tris": 900,
+  "texture": 512
+ },
+ "WetFloorSign_01": {
+  "tris": 228,
+  "texture": 512
+ },
+ "bar_chair_round_01": {
+  "tris": 1500,
+  "texture": 512
+ },
+ "potted_plant_02": {
+  "tris": 5000,
+  "texture": 512
+ },
+ "potted_plant_04": {
+  "tris": 1500,
+  "texture": 512
+ },
+ "planter_box_02": {
+  "tris": 2000,
+  "texture": 512
+ },
+ "fire_hydrant": {
+  "tris": 1800,
+  "texture": 512,
+  "half": true
+ },
+ "metal_trash_can": {
+  "tris": 2500,
+  "texture": 512
+ },
+ "painted_wooden_bench": {
+  "tris": 630,
+  "texture": 512
+ },
+ "planter_box_01": {
+  "tris": 1500,
+  "texture": 512
+ },
+ "Barrel_01": {
+  "tris": 1200,
+  "texture": 512
+ },
+ "wooden_crate_01": {
+  "tris": 1200,
+  "texture": 512
+ },
+ "old_tyre": {
+  "tris": 900,
+  "texture": 512
+ },
+ "Sofa_01": {
+  "tris": 3500,
+  "texture": 1024
+ },
+ "GothicBed_01": {
+  "tris": 5000,
+  "texture": 1024
+ },
+ "Television_01": {
+  "tris": 1500,
+  "texture": 512
+ },
+ "CoffeeTable_01": {
+  "tris": 2000,
+  "texture": 512
+ },
+ "potted_plant_01": {
+  "tris": 5000,
+  "texture": 512
+ },
+ "CashRegister_01": {
+  "tris": 2500,
+  "texture": 512
+ },
+ "metal_office_desk": {
+  "tris": 3000,
+  "texture": 1024
+ },
+ "metal_tool_chest": {
+  "tris": 2500,
+  "texture": 512
+ },
+ "concrete_road_barrier": {
+  "tris": 1500,
+  "texture": 512
+ }
+}
