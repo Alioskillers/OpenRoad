@@ -1,8 +1,8 @@
 """Downloads the car models listed in data/cars.json from Sketchfab.
 
 Sketchfab only hands out downloads to a logged-in account, so this needs your
-API token (sketchfab.com > Settings > Password & API). Put it, alone, in
-assets/incoming/sketchfab_token.txt (never committed) or in SKETCHFAB_TOKEN.
+API token (sketchfab.com > Settings > Password & API). Put it in .env (never
+committed) as API_TOKEN=..., or in the SKETCHFAB_TOKEN environment variable.
 The token is only ever sent to api.sketchfab.com.
 
     python3 -I tools/fetch_cars.py
@@ -15,7 +15,7 @@ import urllib.request
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-TOKEN_FILE = ROOT / "assets" / "incoming" / "sketchfab_token.txt"
+ENV_FILE = ROOT / ".env"
 OUT = ROOT / "assets" / "incoming" / "cars"
 API = "https://api.sketchfab.com/v3/models/"
 ALLOWED = ("CC Attribution", "CC0 Public Domain")
@@ -23,11 +23,14 @@ ALLOWED = ("CC Attribution", "CC0 Public Domain")
 
 def token() -> str:
     value = os.environ.get("SKETCHFAB_TOKEN", "")
-    if not value and TOKEN_FILE.exists():
-        value = TOKEN_FILE.read_text()
+    if not value and ENV_FILE.exists():
+        for line in ENV_FILE.read_text().splitlines():
+            name, _, rest = line.partition("=")
+            if name.strip() in ("API_TOKEN", "SKETCHFAB_TOKEN"):
+                value = rest.strip().strip("\"'")
     value = value.strip()
     if not value:
-        sys.exit(f"No Sketchfab token. Put it in {TOKEN_FILE} and run this again.")
+        sys.exit(f"No Sketchfab token. Add API_TOKEN=... to {ENV_FILE} and run this again.")
     return value
 
 

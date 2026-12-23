@@ -13,3 +13,5 @@ assets/incoming/*
 # MetaHuman packages: large, and not ours to publish
 *.mhpkg
 __pycache__/
+.env
+.env.*
